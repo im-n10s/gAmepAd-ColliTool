@@ -410,9 +410,6 @@
       document.getElementById('btnHwCalRangeStart')?.addEventListener('click', () => runHwCmd('rangeStart'));
       document.getElementById('btnHwCalRangeSave')?.addEventListener('click', () => runHwCmd('rangeCommit'));
 
-      document.getElementById('btnExportJson')?.addEventListener('click', () => this.exportJsonReport());
-      document.getElementById('btnPrintSummary')?.addEventListener('click', () => window.print());
-
       const modal = document.getElementById('donateModal');
       const openModal = () => modal?.classList.remove('hidden');
       const closeModal = () => modal?.classList.add('hidden');
@@ -515,7 +512,6 @@
 
       document.getElementById('welcomeGate')?.classList.toggle('hidden', isActive);
       document.getElementById('dashboardView')?.classList.toggle('hidden', !isActive);
-      document.getElementById('exportGroup')?.classList.toggle('hidden', !isActive);
 
       if (!isActive) {
         this.stopRainbow();
@@ -1380,36 +1376,6 @@
       await this.stopRumbleAll();
       this.runDiagnosticScan();
       this.setFeedback('fixFeedbackMsg', PadPulse.i18n.t('fix.msgStopRumbleDone'));
-    }
-
-    exportJsonReport() {
-      const arr = this.pollingIntervals;
-      const avgMs = arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
-      const report = {
-        generatedAt: new Date().toISOString(),
-        tool: 'gAmepAd ColliTool',
-        controller: this.currentIdentity,
-        transport: this.webhid.device ? this.webhid.transport : this.currentIdentity?.transportHint || 'unknown',
-        webhidConnected: Boolean(this.webhid.device),
-        authenticity: this.webhid.authenticity,
-        battery: this.webhid.battery,
-        hardwareMetadata: this.webhid.metadata,
-        diagnostics: {
-          leftStickCircularityErrorPct: this.leftCirc.getErrorPercent(),
-          rightStickCircularityErrorPct: this.rightCirc.getErrorPercent(),
-          avgPollingIntervalMs: avgMs ? Number(avgMs.toFixed(2)) : null,
-          estimatedPollingRateHz: avgMs ? Math.round(1000 / avgMs) : null,
-        },
-        calibrationProfile: this.calibration.currentProfile,
-      };
-
-      const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `padpulse-report-${Date.now()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
     }
 
     async copyBnbAddress() {

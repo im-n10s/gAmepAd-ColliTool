@@ -41,8 +41,6 @@
           'Plug in via USB or pair over Bluetooth and press any button, or connect via WebHID for deep hardware, battery, and authenticity diagnostics.',
       },
       tooltips: {
-        exportJson: 'Download full diagnostic telemetry as JSON',
-        printSummary: 'Open printable hardware diagnostic summary',
         support: 'Support gAmepAd ColliTool (BNB)',
         langToggle: 'Switch Language (English / Arabic)',
         themeToggle: 'Switch Dark / Light Theme',
@@ -53,8 +51,6 @@
         closeModal: 'Close modal',
       },
       actions: {
-        exportJson: 'Export JSON',
-        printSummary: 'Print Summary',
         connectWebHID: 'Connect Controller (WebHID)',
         disconnectWebHID: 'Disconnect WebHID',
         reset: 'Reset',
@@ -358,8 +354,6 @@
           'وصّل اليد عبر كابل USB أو بالبلوتوث ثم اضغط أي زر، أو استخدم ربط WebHID لفحص العتاد والبطارية والأصالة بدقة عالية.',
       },
       tooltips: {
-        exportJson: 'تنزيل تقرير الفحص الكامل بصيغة JSON',
-        printSummary: 'طباعة ملخص فحص العتاد',
         support: 'دعم gAmepAd ColliTool (BNB)',
         langToggle: 'تبديل اللغة (العربية / الإنجليزية)',
         themeToggle: 'تبديل المظهر الفاتح / الداكن',
@@ -370,8 +364,6 @@
         closeModal: 'إغلاق النافذة',
       },
       actions: {
-        exportJson: 'تصدير JSON',
-        printSummary: 'طباعة التقرير',
         connectWebHID: 'ربط الذراع (WebHID)',
         disconnectWebHID: 'فصل WebHID',
         reset: 'إعادة تعيين',

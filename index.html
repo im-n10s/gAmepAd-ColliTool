@@ -62,22 +62,6 @@
           <select id="padSelector" class="select-control" aria-label="Select Controller"></select>
         </div>
 
-        <!-- Export Report Buttons (hidden until connected or demo active) -->
-        <div id="exportGroup" class="export-group hidden">
-          <button id="btnExportJson" class="btn btn-ghost btn-sm btn-pill-shape" type="button" data-i18n-title="tooltips.exportJson" title="Download full diagnostic telemetry as JSON">
-            <svg class="btn-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 14.5v1.5a1.5 1.5 0 001.5 1.5h9a1.5 1.5 0 001.5-1.5v-1.5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            <span data-i18n="actions.exportJson">Export JSON</span>
-          </button>
-          <button id="btnPrintSummary" class="btn btn-ghost btn-sm btn-pill-shape" type="button" data-i18n-title="tooltips.printSummary" title="Open printable hardware diagnostic summary">
-            <svg class="btn-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M6 7V3h8v4M6 14H4a1.5 1.5 0 01-1.5-1.5v-4A1.5 1.5 0 014 7h12a1.5 1.5 0 011.5 1.5v4A1.5 1.5 0 0116 14h-2M6 11h8v6H6v-6z" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            <span data-i18n="actions.printSummary">Print Summary</span>
-          </button>
-        </div>
-
         <!-- Quick Support Icon in Header -->
         <button id="btnHeaderDonate" class="icon-circle-btn support-icon-btn" type="button" data-i18n-title="tooltips.support" title="Support gAmepAd ColliTool (BNB)" aria-label="Support">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1057,6 +1041,10 @@
       </div>
 
       <div class="footer-right">
+        <span class="footer-credit">
+          Made with ❤️ by <a href="https://x.com/n10s_exe" target="_blank" rel="noopener noreferrer">n10s_exe</a>
+        </span>
+
         <!-- X (Twitter) -->
         <a class="social-link" href="https://x.com/n10s_exe" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" data-i18n-title="tooltips.xProfile" title="X (@n10s_exe)">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

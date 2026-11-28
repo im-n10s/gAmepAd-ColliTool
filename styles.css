@@ -1991,7 +1991,29 @@ input[type="range"] {
 .footer-right {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.footer-credit {
+  font-size: 0.81rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.footer-credit a {
+  color: var(--accent-strong);
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.footer-credit a:hover {
+  color: var(--sky-primary);
+  text-shadow: 0 0 12px var(--accent-glow);
 }
 
 .social-link {

@@ -42,6 +42,9 @@
       this.currentBrand = 'generic';
       this.currentIdentity = null;
       this.previewDeadzone = 0.05;
+      // Require explicit user click + WebHID selection whenever WebHID is supported (or after any disconnect)
+      this.requireManualConnect = PadPulse.WebHIDManager.isSupported();
+      this._handlingDisconnect = false;
 
       this.pollingIntervals = [];
       this.lastPollTimestamp = null;
@@ -97,16 +100,95 @@
     }
 
     async handleWebHIDConnect() {
+      if (!PadPulse.WebHIDManager.isSupported()) {
+        this.updateCapabilityNotice('noWebHID');
+        // On non-WebHID environments (e.g., file:// or Firefox), allow explicit click to enter Gamepad API if plugged in
+        if (this.gamepad.getActiveGamepad()) {
+          this.requireManualConnect = false;
+          this.resetPollingStats();
+          this.refreshDeviceContext();
+        }
+        return;
+      }
+
       const res = await this.webhid.connectInteractive();
       if (!res.ok) {
-        if (res.reason === 'fileProtocol' || res.reason === 'unsupported') {
-          this.updateCapabilityNotice('noWebHID');
-        } else if (res.reason === 'cancelled' || res.reason === 'denied') {
+        if (res.reason === 'cancelled' || res.reason === 'denied') {
           this.updateCapabilityNotice('hidDenied');
         }
       } else {
+        this.requireManualConnect = false;
         this.resetPollingStats();
         this.refreshDeviceContext();
+      }
+    }
+
+    async handleHardwareDisconnect() {
+      if (this._handlingDisconnect) return;
+      this._handlingDisconnect = true;
+      try {
+        this.requireManualConnect = true;
+        await this.webhid.disconnect(false);
+        this.gamepad.clearActiveSession();
+        this.stopRainbow();
+
+        this.leftCirc.reset();
+        this.rightCirc.reset();
+        this.resetPollingStats();
+        this.historyEntries = [];
+        this.prevButtonStates.fill(false);
+        this.lastPadStateSignature = '';
+        this.lastRawAxes = { lx: 0, ly: 0, rx: 0, ry: 0 };
+        this.currentBrand = 'generic';
+        this.currentIdentity = null;
+
+        // Wipe DOM session state cleanly
+        const clearText = (id, val = '—') => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+        clearText('metaVidPid');
+        clearText('metaSerial');
+        clearText('metaFirmware');
+        clearText('metaBoard');
+        clearText('metaMfgDate');
+        clearText('leftCircErr');
+        clearText('rightCircErr');
+        clearText('leftDriftVal', '0.0%');
+        clearText('rightDriftVal', '0.0%');
+        clearText('l2PercentVal', '0.0%');
+        clearText('r2PercentVal', '0.0%');
+        clearText('historyCount', '0');
+
+        const l2Bar = document.getElementById('l2BarFill');
+        const r2Bar = document.getElementById('r2BarFill');
+        if (l2Bar) l2Bar.style.width = '0%';
+        if (r2Bar) r2Bar.style.width = '0%';
+
+        const logEl = document.getElementById('buttonHistoryLog');
+        if (logEl) logEl.innerHTML = '';
+        const svgEl = document.getElementById('controllerSvgContainer');
+        if (svgEl) svgEl.innerHTML = '';
+        const matrixEl = document.getElementById('buttonMatrix');
+        if (matrixEl) matrixEl.innerHTML = '';
+
+        const hwOut = document.getElementById('hwCalReportOutput');
+        if (hwOut) hwOut.textContent = PadPulse.i18n.t('calibration.hwWaiting');
+        const hwLog = document.getElementById('hwCalStatusLog');
+        if (hwLog) hwLog.textContent = '';
+
+        PadPulse.renderBatteryWidget(null, null);
+        PadPulse.renderAuthenticityPanel({
+          hasDevice: false,
+          hasWebHID: false,
+          identity: null,
+          authenticity: this.webhid.authenticity,
+        });
+
+        this.refreshPadSelector();
+        this.refreshDeviceContext();
+      } finally {
+        this._handlingDisconnect = false;
       }
     }
 
@@ -124,11 +206,7 @@
 
       // Dashboard WebHID & Demo toggles
       document.getElementById('btnConnectWebHID')?.addEventListener('click', () => this.handleWebHIDConnect());
-      document.getElementById('btnDisconnectWebHID')?.addEventListener('click', async () => {
-        await this.webhid.disconnect();
-        this.resetPollingStats();
-        this.refreshDeviceContext();
-      });
+      document.getElementById('btnDisconnectWebHID')?.addEventListener('click', () => this.handleHardwareDisconnect());
 
       document.getElementById('padSelector')?.addEventListener('change', (e) => {
         this.gamepad.setActiveIndex(e.target.value);
@@ -303,17 +381,42 @@
       });
 
       document.getElementById('btnCopyBnb')?.addEventListener('click', () => this.copyBnbAddress());
+
+      // FAQ Accordion toggles
+      document.querySelectorAll('.faq-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.faq-item');
+          const panelId = btn.getAttribute('aria-controls');
+          const panel = panelId ? document.getElementById(panelId) : null;
+          if (!item || !panel) return;
+          const willOpen = !item.classList.contains('open');
+          item.classList.toggle('open', willOpen);
+          btn.setAttribute('aria-expanded', String(willOpen));
+          if (willOpen) {
+            panel.hidden = false;
+          } else {
+            setTimeout(() => {
+              if (!item.classList.contains('open')) panel.hidden = true;
+            }, 300);
+          }
+        });
+      });
     }
 
     initHardwareManagers() {
-      this.gamepad.init(() => {
-        this.refreshPadSelector();
-        this.refreshDeviceContext();
-      });
+      this.gamepad.init(
+        () => {
+          this.refreshPadSelector();
+          this.refreshDeviceContext();
+        },
+        () => {
+          this.handleHardwareDisconnect();
+        }
+      );
 
       this.webhid.onUpdate = () => this.refreshDeviceContext();
+      this.webhid.onDisconnect = () => this.handleHardwareDisconnect();
       this.webhid.onInputTiming = (ts) => this.recordPollTimestamp(ts);
-      this.webhid.tryAutoReconnect();
       this.updateCapabilityNotice();
     }
 
@@ -333,10 +436,10 @@
     }
 
     refreshDeviceContext() {
-      const pad = this.gamepad.getActiveGamepad();
       const hidDevice = this.webhid.device;
-      const isSim = !pad && !hidDevice && this.gamepad.simActive;
-      const isActive = Boolean(pad || hidDevice || isSim);
+      const isSim = !hidDevice && this.gamepad.simActive;
+      const pad = !this.requireManualConnect ? this.gamepad.getActiveGamepad() : null;
+      const isActive = Boolean(hidDevice || pad || isSim);
 
       // Clean Welcome Gate vs. Active Dashboard Gate
       document.getElementById('welcomeGate')?.classList.toggle('hidden', isActive);
@@ -444,7 +547,7 @@
         document.getElementById('metaMfgDate').textContent = identity.era || unavailable;
       }
 
-      PadPulse.renderBatteryWidget(hidDevice ? this.webhid.battery : null);
+      PadPulse.renderBatteryWidget(hidDevice ? this.webhid.battery : null, identity);
       PadPulse.renderAuthenticityPanel({
         hasDevice: Boolean(hidDevice || pad),
         hasWebHID: Boolean(hidDevice),
@@ -500,7 +603,8 @@
 
     startLoop() {
       const tick = () => {
-        const state = this.gamepad.readNormalizedState();
+        const allowRead = !this.requireManualConnect || this.gamepad.simActive || Boolean(this.webhid.device);
+        const state = allowRead ? this.gamepad.readNormalizedState() : null;
         const now = performance.now();
 
         if (state) {
@@ -571,7 +675,7 @@
           this.lastSparklineRedraw = now;
           this.updatePollingUI();
           if (this.webhid.device) {
-            PadPulse.renderBatteryWidget(this.webhid.battery);
+            PadPulse.renderBatteryWidget(this.webhid.battery, this.currentIdentity);
             if (this.webhid.imu.active) {
               const imuChip = document.getElementById('imuTelemetryChip');
               imuChip.classList.remove('hidden');
@@ -785,7 +889,7 @@
       const avgMs = arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
       const report = {
         generatedAt: new Date().toISOString(),
-        tool: 'gAmepAd Collibration',
+        tool: 'gAmepAd ColliTool',
         controller: this.currentIdentity,
         transport: this.webhid.device ? this.webhid.transport : this.currentIdentity?.transportHint || 'unknown',
         webhidConnected: Boolean(this.webhid.device),

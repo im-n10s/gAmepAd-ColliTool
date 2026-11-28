@@ -179,12 +179,26 @@
     ctx.fill();
   }
 
-  function renderBatteryWidget(battery) {
+  function formatEtaDuration(totalMinutes) {
+    const isAr = PadPulse.i18n.getLang() === 'ar';
+    const hrs = Math.floor(totalMinutes / 60);
+    const mins = totalMinutes % 60;
+    if (hrs > 0) {
+      if (isAr) {
+        return mins > 0 ? `${hrs} س ${mins} د` : `${hrs} س`;
+      }
+      return mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`;
+    }
+    return isAr ? `${mins} دقيقة` : `${mins} min`;
+  }
+
+  function renderBatteryWidget(battery, identity = null) {
     const widget = document.getElementById('batteryWidget');
     const fill = document.getElementById('batteryFillRect');
     const bolt = document.getElementById('batteryBolt');
     const pctEl = document.getElementById('batteryPercent');
     const stateEl = document.getElementById('batteryState');
+    const etaEl = document.getElementById('batteryEta');
 
     widget.classList.remove('charging', 'low');
 
@@ -193,6 +207,10 @@
       bolt.classList.add('hidden');
       pctEl.textContent = '—';
       stateEl.textContent = PadPulse.i18n.t('hardware.batteryNA');
+      if (etaEl) {
+        etaEl.textContent = '';
+        etaEl.classList.add('hidden');
+      }
       return;
     }
 
@@ -200,18 +218,34 @@
     fill.setAttribute('width', ((pct / 100) * 25).toFixed(1));
     pctEl.textContent = `${pct}%`;
 
-    if (battery.state === 'charging') {
-      widget.classList.add('charging');
-      bolt.classList.remove('hidden');
-      stateEl.textContent = PadPulse.i18n.t('hardware.batteryCharging');
-    } else if (battery.state === 'full') {
+    if (battery.state === 'full' || (battery.state === 'charging' && pct >= 100)) {
       widget.classList.add('charging');
       bolt.classList.add('hidden');
       stateEl.textContent = PadPulse.i18n.t('hardware.batteryFull');
+      if (etaEl) {
+        etaEl.textContent = PadPulse.i18n.t('hardware.batteryFullyCharged');
+        etaEl.classList.remove('hidden');
+      }
+    } else if (battery.state === 'charging') {
+      widget.classList.add('charging');
+      bolt.classList.remove('hidden');
+      stateEl.textContent = PadPulse.i18n.t('hardware.batteryCharging');
+      if (etaEl) {
+        const isDualSense = identity?.pid === '0ce6' || identity?.pid === '0df2';
+        const fullChargeMinutes = isDualSense ? 150 : 120;
+        const remainingMin = Math.max(1, Math.round(((100 - pct) / 100) * fullChargeMinutes));
+        const durationStr = formatEtaDuration(remainingMin);
+        etaEl.textContent = PadPulse.i18n.t('hardware.batteryEta').replace('{time}', durationStr);
+        etaEl.classList.remove('hidden');
+      }
     } else {
       bolt.classList.add('hidden');
       if (pct <= 20) widget.classList.add('low');
       stateEl.textContent = PadPulse.i18n.t('hardware.batteryDischarging');
+      if (etaEl) {
+        etaEl.textContent = '';
+        etaEl.classList.add('hidden');
+      }
     }
   }
 

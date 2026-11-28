@@ -127,10 +127,12 @@
       this.simActive = false;
       this.simStartTime = 0;
       this.onChange = null;
+      this.onDisconnect = null;
     }
 
-    init(onChange) {
+    init(onChange, onDisconnect = null) {
       this.onChange = onChange;
+      this.onDisconnect = onDisconnect;
       window.addEventListener('gamepadconnected', (e) => {
         if (this.activeIndex === null) {
           this.activeIndex = e.gamepad.index;
@@ -139,12 +141,18 @@
       });
 
       window.addEventListener('gamepaddisconnected', (e) => {
-        if (this.activeIndex === e.gamepad.index) {
-          const list = this.getConnectedList();
-          this.activeIndex = list.length ? list[0].index : null;
+        const wasActive = this.activeIndex === e.gamepad.index || this.getConnectedList().length === 0;
+        if (wasActive) {
+          this.activeIndex = null;
         }
+        this.onDisconnect?.(e.gamepad);
         this.onChange?.(this.getConnectedList());
       });
+    }
+
+    clearActiveSession() {
+      this.activeIndex = null;
+      this.simActive = false;
     }
 
     getConnectedList() {

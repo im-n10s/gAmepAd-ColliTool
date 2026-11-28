@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>gAmepAd Collibration — Precision Gamepad &amp; Controller Studio</title>
+  <title>gAmepAd ColliTool — Precision Gamepad &amp; Controller Studio</title>
   <meta name="description" content="High-precision Web Gamepad & WebHID diagnostic, authenticity verification, and calibration studio for PlayStation, Xbox, Nintendo, and generic controllers." />
   <link
     rel="icon"
@@ -50,7 +50,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <span class="brand-name" data-i18n="app.title">gAmepAd Collibration</span>
+          <span class="brand-name" data-i18n="app.title">gAmepAd ColliTool</span>
           <span class="brand-sub" data-i18n="app.subtitle">Controller Diagnostics &amp; Calibration</span>
         </div>
       </div>
@@ -78,7 +78,7 @@
         </div>
 
         <!-- Quick Support Icon in Header -->
-        <button id="btnHeaderDonate" class="icon-circle-btn support-icon-btn" type="button" data-i18n-title="tooltips.support" title="Support gAmepAd Collibration (BNB)" aria-label="Support">
+        <button id="btnHeaderDonate" class="icon-circle-btn support-icon-btn" type="button" data-i18n-title="tooltips.support" title="Support gAmepAd ColliTool (BNB)" aria-label="Support">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
           </svg>
@@ -267,6 +267,7 @@
               <div class="battery-meta">
                 <span id="batteryPercent" class="mono-val">—</span>
                 <span id="batteryState" class="battery-state" data-i18n="hardware.batteryNA">Unavailable</span>
+                <span id="batteryEta" class="battery-eta hidden"></span>
               </div>
             </div>
           </div>
@@ -670,13 +671,97 @@
         </article>
       </section>
     </div>
+
+    <!-- =====================================================================
+         BILINGUAL FAQ ACCORDION SECTION
+         ===================================================================== -->
+    <section id="faqSection" class="faq-section" aria-labelledby="faqHeading">
+      <div class="section-heading">
+        <div>
+          <h2 id="faqHeading" class="section-title" data-i18n="faq.title">Frequently Asked Questions</h2>
+          <p class="section-desc" data-i18n="faq.subtitle">Quick answers on authenticity verification, USB vs. Bluetooth WebHID, and privacy</p>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        <article class="faq-item glass">
+          <button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faqPanel1">
+            <span data-i18n="faq.q1">How does the Authenticity Check know if my controller is original?</span>
+            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div id="faqPanel1" class="faq-panel" hidden>
+            <div class="faq-panel-inner">
+              <p data-i18n="faq.a1">It combines official Vendor/Product ID (VID/PID) lookup, WebHID report descriptor geometry checks, live IMU/touchpad sensor validation, and hardware feature-report responses to distinguish genuine units from clones.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="faq-item glass">
+          <button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faqPanel2">
+            <span data-i18n="faq.q2">Why do I need USB instead of Bluetooth for some features?</span>
+            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div id="faqPanel2" class="faq-panel" hidden>
+            <div class="faq-panel-inner">
+              <p data-i18n="faq.a2">Wired USB exposes full WebHID feature reports for firmware version, board revision, serial/MAC extraction, manufacturing build date, and non-volatile hardware calibration, whereas Bluetooth often restricts or blocks configuration writes.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="faq-item glass">
+          <button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faqPanel3">
+            <span data-i18n="faq.q3">Which browsers are supported?</span>
+            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div id="faqPanel3" class="faq-panel" hidden>
+            <div class="faq-panel-inner">
+              <p data-i18n="faq.a3">Desktop Chromium-based browsers—Google Chrome, Microsoft Edge, and Brave—support both the Web Gamepad API and WebHID API for full deep hardware diagnostics. Firefox and Safari support standard Gamepad API testing only.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="faq-item glass">
+          <button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faqPanel4">
+            <span data-i18n="faq.q4">Is hardware calibration safe for my controller?</span>
+            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div id="faqPanel4" class="faq-panel" hidden>
+            <div class="faq-panel-inner">
+              <p data-i18n="faq.a4">Software calibration is 100% non-invasive and stored only in your browser. WebHID hardware calibration sends official-style NVRAM commands to Sony controllers over USB—always keep the USB cable firmly connected and avoid unplugging during writes.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="faq-item glass">
+          <button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faqPanel5">
+            <span data-i18n="faq.q5">Is my controller data sent to any server?</span>
+            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div id="faqPanel5" class="faq-panel" hidden>
+            <div class="faq-panel-inner">
+              <p data-i18n="faq.a5">Never. 100% of telemetry, WebHID packet parsing, authenticity checks, and calibration profiles run locally inside your browser with zero external uploads or tracking.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
   </main>
 
   <!-- Footer -->
   <footer class="site-footer glass">
     <div class="footer-inner">
       <div class="footer-left">
-        <span class="footer-brand" data-i18n="app.title">gAmepAd Collibration</span>
+        <span class="footer-brand" data-i18n="app.title">gAmepAd ColliTool</span>
         <span class="footer-sep">•</span>
         <span class="footer-note" data-i18n="footer.note">Pure Web Gamepad &amp; WebHID Diagnostics</span>
       </div>
@@ -697,7 +782,7 @@
         </a>
 
         <!-- Support / Donate Button -->
-        <button id="btnOpenDonate" class="btn-support" type="button" data-i18n-title="tooltips.support" title="Support gAmepAd Collibration (BNB)">
+        <button id="btnOpenDonate" class="btn-support" type="button" data-i18n-title="tooltips.support" title="Support gAmepAd ColliTool (BNB)">
           <svg class="support-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
           </svg>
@@ -729,7 +814,7 @@
         <div class="bnb-badge">BNB Smart Chain (BEP-20)</div>
         <h3 id="donateModalTitle" class="modal-title" data-i18n="donate.title">Support Development</h3>
         <p class="modal-desc" data-i18n="donate.thankYou">
-          Thank you for using gAmepAd Collibration! If this diagnostic tool helped verify or calibrate your controller, consider supporting ongoing open-source updates via BNB.
+          Thank you for using gAmepAd ColliTool! If this diagnostic tool helped verify or calibrate your controller, consider supporting ongoing open-source updates via BNB.
         </p>
       </div>
 

@@ -76,8 +76,15 @@
       this.authenticity = { status: 'unverified', score: 0, checks: [] };
 
       this.onUpdate = null;
+      this.onDisconnect = null;
       this.onInputTiming = null;
       this._boundInputHandler = (e) => this.handleInputReport(e);
+      this._boundDisconnectHandler = (ev) => {
+        if (this.device && ev.device === this.device) {
+          this.disconnect(true);
+        }
+      };
+      this._hidDisconnectListening = false;
     }
 
     static isSupported() {
@@ -161,18 +168,17 @@
       this.detectTransportFromCollections();
 
       device.addEventListener('inputreport', this._boundInputHandler);
-      navigator.hid.addEventListener('disconnect', (ev) => {
-        if (ev.device === this.device) {
-          this.disconnect();
-        }
-      });
+      if (navigator.hid && !this._hidDisconnectListening) {
+        navigator.hid.addEventListener('disconnect', this._boundDisconnectHandler);
+        this._hidDisconnectListening = true;
+      }
 
       await this.inspectFeatureReports();
       this.evaluateAuthenticity();
       this.onUpdate?.();
     }
 
-    async disconnect() {
+    async disconnect(notifyDisconnect = false) {
       if (this.device) {
         try {
           this.device.removeEventListener('inputreport', this._boundInputHandler);
@@ -187,8 +193,24 @@
       this.identity = null;
       this.transport = 'unknown';
       this.battery = { available: false, percent: null, state: 'unavailable' };
+      this.metadata = {
+        vidPid: null,
+        serialMac: null,
+        firmware: null,
+        boardRev: null,
+        mfgDate: null,
+      };
+      this.imu = { gx: 0, gy: 0, gz: 0, ax: 0, ay: 0, az: 0, active: false };
+      this.touchpadActive = false;
+      this.sensorActivityScore = 0;
+      this.lastRawAxes = null;
+      this.featureSupport = { calReport05: null, macReport: null, fwReport20: null };
       this.authenticity = { status: 'unverified', score: 0, checks: [] };
-      this.onUpdate?.();
+      if (notifyDisconnect) {
+        this.onDisconnect?.();
+      } else {
+        this.onUpdate?.();
+      }
     }
 
     detectTransportFromCollections() {

@@ -9,10 +9,13 @@
     switch (brand) {
       case 'playstation':
         return `
-          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M19.5 9V37.5L25.5 39.5V15.8C25.5 13.7 26.8 12.8 28.4 13.4C30.1 14 30.8 15.6 30.8 17.8V26.5C35.2 28.4 39.2 26.6 39.2 20.8C39.2 14.8 35.9 11.4 28.6 9.1C25.5 8.1 22.1 8.1 19.5 9Z" fill="currentColor"/>
-            <path d="M17.2 31.4L8.6 34.4C6.5 35.1 6.1 36.8 8.2 37.6C10.2 38.3 13 38.1 15.1 37.3L17.2 36.5V31.4Z" fill="currentColor" opacity="0.88"/>
-            <path d="M27.6 32.8L36.8 29.5C39.1 28.7 41.8 29.2 42.3 30.8C42.8 32.4 40.4 33.9 37.6 34.9L27.6 38.3V32.8Z" fill="currentColor" opacity="0.88"/>
+          <svg viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Upright P stem & curved upper loop -->
+            <path d="M25.5 7.5V40.5L32.2 42.6V14.8C32.2 13.1 33.4 12.2 35.1 12.8C37.1 13.5 38.2 15.1 38.2 17.5V27.6C43.4 29.8 48.2 27.6 48.2 20.6C48.2 13.8 44.3 10.3 36.4 7.7C32.6 6.4 28.4 6.4 25.5 7.5Z" fill="currentColor"/>
+            <!-- Left S wing -->
+            <path d="M23.1 31.1L10.8 35.3C7.4 36.4 7.1 39.2 10.4 40.3C13.6 41.3 17.7 41.1 20.9 40.0L23.1 39.2V31.1Z" fill="currentColor" opacity="0.92"/>
+            <!-- Right S tail -->
+            <path d="M34.6 33.4L47.8 28.9C51.1 27.8 55.1 28.2 55.8 30.4C56.5 32.6 53.2 34.6 49.1 36.0L34.6 41.0V33.4Z" fill="currentColor" opacity="0.92"/>
           </svg>`;
       case 'xbox':
         return `

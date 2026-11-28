@@ -25,7 +25,7 @@
   const TRANSLATIONS = {
     en: {
       app: {
-        title: 'gAmepAd Collibration',
+        title: 'gAmepAd ColliTool',
         subtitle: 'Controller Diagnostics & Calibration',
       },
       welcome: {
@@ -37,7 +37,7 @@
       tooltips: {
         exportJson: 'Download full diagnostic telemetry as JSON',
         printSummary: 'Open printable hardware diagnostic summary',
-        support: 'Support gAmepAd Collibration (BNB)',
+        support: 'Support gAmepAd ColliTool (BNB)',
         langToggle: 'Switch Language (English / Arabic)',
         themeToggle: 'Switch Dark / Light Theme',
         simPad: 'Preview interactive diagnostics without physical hardware',
@@ -96,6 +96,8 @@
         batteryCharging: 'Charging',
         batteryDischarging: 'Discharging',
         batteryFull: 'Full',
+        batteryFullyCharged: 'Fully Charged',
+        batteryEta: '~{time} to full',
         authLabel: 'Authenticity Assessment',
         authVerified: 'Verified Original',
         authLicensed: 'Verified Licensed Third-Party',
@@ -246,16 +248,30 @@
       donate: {
         title: 'Support Development',
         thankYou:
-          'Thank you for using gAmepAd Collibration! If this diagnostic tool helped verify or calibrate your controller, consider supporting ongoing open-source updates via BNB.',
+          'Thank you for using gAmepAd ColliTool! If this diagnostic tool helped verify or calibrate your controller, consider supporting ongoing open-source updates via BNB.',
         addressLabel: 'BNB (BEP-20) Wallet Address',
         copy: 'Copy Address',
         copied: 'Copied!',
+      },
+      faq: {
+        title: 'Frequently Asked Questions',
+        subtitle: 'Quick answers on authenticity verification, USB vs. Bluetooth WebHID, and privacy',
+        q1: 'How does the Authenticity Check know if my controller is original?',
+        a1: 'It combines official Vendor/Product ID (VID/PID) lookup, WebHID report descriptor geometry checks, live IMU/touchpad sensor validation, and hardware feature-report responses to distinguish genuine units from clones.',
+        q2: 'Why do I need USB instead of Bluetooth for some features?',
+        a2: 'Wired USB exposes full WebHID feature reports for firmware version, board revision, serial/MAC extraction, manufacturing build date, and non-volatile hardware calibration, whereas Bluetooth often restricts or blocks configuration writes.',
+        q3: 'Which browsers are supported?',
+        a3: 'Desktop Chromium-based browsers—Google Chrome, Microsoft Edge, and Brave—support both the Web Gamepad API and WebHID API for full deep hardware diagnostics. Firefox and Safari support standard Gamepad API testing only.',
+        q4: 'Is hardware calibration safe for my controller?',
+        a4: 'Software calibration is 100% non-invasive and stored only in your browser. WebHID hardware calibration sends official-style NVRAM commands to Sony controllers over USB—always keep the USB cable firmly connected and avoid unplugging during writes.',
+        q5: 'Is my controller data sent to any server?',
+        a5: 'Never. 100% of telemetry, WebHID packet parsing, authenticity checks, and calibration profiles run locally inside your browser with zero external uploads or tracking.',
       },
     },
 
     ar: {
       app: {
-        title: 'gAmepAd Collibration',
+        title: 'gAmepAd ColliTool',
         subtitle: 'فحص ومعايرة أذرع التحكم بدقة عالية',
       },
       welcome: {
@@ -267,7 +283,7 @@
       tooltips: {
         exportJson: 'تنزيل تقرير الفحص الكامل بصيغة JSON',
         printSummary: 'طباعة ملخص فحص العتاد',
-        support: 'دعم gAmepAd Collibration (BNB)',
+        support: 'دعم gAmepAd ColliTool (BNB)',
         langToggle: 'تبديل اللغة (العربية / الإنجليزية)',
         themeToggle: 'تبديل المظهر الفاتح / الداكن',
         simPad: 'معاينة الاختبارات التفاعلية بدون ذراع تحكم فعلية',
@@ -326,6 +342,8 @@
         batteryCharging: 'قيد الشحن',
         batteryDischarging: 'يفرغ الشحن',
         batteryFull: 'مكتمل الشحن',
+        batteryFullyCharged: 'مكتمل الشحن',
+        batteryEta: 'الوقت التقديري للشحن الكامل: ~{time}',
         authLabel: 'تقييم أصالة الذراع',
         authVerified: 'أصلي موثّق',
         authLicensed: 'طرف ثالث مرخّص',
@@ -474,10 +492,24 @@
       donate: {
         title: 'دعم تطوير الأداة',
         thankYou:
-          'شكراً لاستخدامك gAmepAd Collibration! إذا ساعدتك هذه الأداة في فحص ذراع التحكم أو معايرتها، يمكنك دعم التطوير المستمر عبر عملة BNB.',
+          'شكراً لاستخدامك gAmepAd ColliTool! إذا ساعدتك هذه الأداة في فحص ذراع التحكم أو معايرتها، يمكنك دعم التطوير المستمر عبر عملة BNB.',
         addressLabel: 'عنوان محفظة BNB (شبكة BEP-20)',
         copy: 'نسخ العنوان',
         copied: 'تم النسخ!',
+      },
+      faq: {
+        title: 'الأسئلة الشائعة',
+        subtitle: 'إجابات سريعة حول التحقق من الأصالة، اتصال USB مقابل البلوتوث، والخصوصية',
+        q1: 'كيف يعرف فحص الأصالة أن ذراع التحكم أصلية؟',
+        a1: 'يجمع الفحص بين مطابقة معرّفات الشركة والمنتج الرسمية (VID/PID)، وفحص بنية واصف تقارير WebHID، والتحقق من استجابة مستشعرات الجيروسكوب واللمس وتقارير العتاد الداخلية لتمييز القطع الأصلية عن المقلّدة.',
+        q2: 'لماذا أحتاج كابل USB بدلاً من البلوتوث لبعض المزايا؟',
+        a2: 'اتصال USB السلكي يتيح قراءة تقارير WebHID الكاملة لاستخراج إصدار النظام الثابت (Firmware)، رقم اللوحة، الرقم التسلسلي/MAC، وتاريخ التصنيع، بالإضافة إلى معايرة الذاكرة الداخلية، بينما يقيّد البلوتوث بعض هذه التقارير.',
+        q3: 'ما هي المتصفحات المدعومة؟',
+        a3: 'متصفحات سطح المكتب المبنية على Chromium مثل Google Chrome و Microsoft Edge و Brave تدعم كلاً من Gamepad API و WebHID API للفحص العميق الكامل. بينما يدعم Firefox و Safari اختبارات Gamepad API القياسية فقط.',
+        q4: 'هل معايرة العتاد آمنة على ذراع التحكم؟',
+        a4: 'المعايرة البرمجية آمنة تماماً ولا تعدّل على الذراع بل تُحفظ في المتصفح فقط. أما معايرة العتاد عبر WebHID لأذرع Sony فتُرسل أوامر NVRAM عبر USB — احرص دائماً على ثبات كابل USB وعدم فصله أثناء الكتابة.',
+        q5: 'هل يتم إرسال بيانات ذراع التحكم إلى أي خادم خارجي؟',
+        a5: 'مطلقاً. جميع القياسات وتحليل حزم WebHID وفحوصات الأصالة وملفات المعايرة تعمل محلياً 100% داخل متصفحك دون رفع أي بيانات أو تتبع.',
       },
     },
   };

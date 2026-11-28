@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light" data-brand="generic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>gAmepAd Collibration — Precision Gamepad &amp; Controller Studio</title>
+  <meta name="description" content="High-precision Web Gamepad & WebHID diagnostic, authenticity verification, and calibration studio for PlayStation, Xbox, Nintendo, and generic controllers." />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230B172A'/%3E%3Cstop offset='100%25' stop-color='%23060A12'/%3E%3C/linearGradient%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2378C6FF'/%3E%3Cstop offset='100%25' stop-color='%23BCE7FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%2378C6FF' stroke-opacity='0.35' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='url(%23sky)' stroke-opacity='0.32' stroke-width='1.8' stroke-dasharray='6 5'/%3E%3Cpath d='M21 23h22a11 11 0 0 1 10.6 13.8l-1.5 5.4a4.2 4.2 0 0 1-7.4 1.5l-4-4.7H23.3l-4 4.7a4.2 4.2 0 0 1-7.4-1.5l-1.5-5.4A11 11 0 0 1 21 23Z' fill='none' stroke='url(%23sky)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M20 29v6M17 32h6' stroke='%23BCE7FF' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='42' cy='30' r='1.9' fill='%2378C6FF'/%3E%3Ccircle cx='46' cy='33.5' r='1.9' fill='%23BCE7FF'/%3E%3Ccircle cx='38' cy='33.5' r='1.9' fill='%239DD7FF'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Floating Glass Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner glass">
+      <div class="brand-lockup">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="navBrandBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0D1B33" />
+                <stop offset="100%" stop-color="#060A12" />
+              </linearGradient>
+              <linearGradient id="navBrandSky" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#78C6FF" />
+                <stop offset="100%" stop-color="#BCE7FF" />
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="18" fill="url(#navBrandBg)" />
+            <rect x="2" y="2" width="60" height="60" rx="16" stroke="url(#navBrandSky)" stroke-opacity="0.45" stroke-width="2" />
+            <circle cx="32" cy="32" r="22" stroke="url(#navBrandSky)" stroke-opacity="0.35" stroke-width="1.8" stroke-dasharray="6 5" />
+            <path d="M21 23h22a11 11 0 0 1 10.6 13.8l-1.5 5.4a4.2 4.2 0 0 1-7.4 1.5l-4-4.7H23.3l-4 4.7a4.2 4.2 0 0 1-7.4-1.5l-1.5-5.4A11 11 0 0 1 21 23Z" stroke="url(#navBrandSky)" stroke-width="3" stroke-linejoin="round" />
+            <path d="M20 29v6M17 32h6" stroke="#BCE7FF" stroke-width="2.6" stroke-linecap="round" />
+            <circle cx="42" cy="30" r="1.9" fill="#78C6FF" />
+            <circle cx="46" cy="33.5" r="1.9" fill="#BCE7FF" />
+            <circle cx="38" cy="33.5" r="1.9" fill="#9DD7FF" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name" data-i18n="app.title">gAmepAd Collibration</span>
+          <span class="brand-sub" data-i18n="app.subtitle">Controller Diagnostics &amp; Calibration</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <!-- Multi-Controller Selector (hidden when idle) -->
+        <div id="padSelectorWrap" class="pad-selector-wrap hidden">
+          <select id="padSelector" class="select-control" aria-label="Select Controller"></select>
+        </div>
+
+        <!-- Export Report Buttons (hidden until a controller/demo is active) -->
+        <div id="exportGroup" class="export-group hidden">
+          <button id="btnExportJson" class="btn btn-ghost btn-sm btn-pill-shape" type="button" data-i18n-title="tooltips.exportJson" title="Download full diagnostic telemetry as JSON">
+            <svg class="btn-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 14.5v1.5a1.5 1.5 0 001.5 1.5h9a1.5 1.5 0 001.5-1.5v-1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span data-i18n="actions.exportJson">Export JSON</span>
+          </button>
+          <button id="btnPrintSummary" class="btn btn-ghost btn-sm btn-pill-shape" type="button" data-i18n-title="tooltips.printSummary" title="Open printable hardware diagnostic summary">
+            <svg class="btn-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M6 7V3h8v4M6 14H4a1.5 1.5 0 01-1.5-1.5v-4A1.5 1.5 0 014 7h12a1.5 1.5 0 011.5 1.5v4A1.5 1.5 0 0116 14h-2M6 11h8v6H6v-6z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span data-i18n="actions.printSummary">Print Summary</span>
+          </button>
+        </div>
+
+        <!-- Quick Support Icon in Header -->
+        <button id="btnHeaderDonate" class="icon-circle-btn support-icon-btn" type="button" data-i18n-title="tooltips.support" title="Support gAmepAd Collibration (BNB)" aria-label="Support">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+        </button>
+
+        <!-- Language Switcher (AR / EN) -->
+        <button id="btnLangToggle" class="btn-pill lang-toggle" type="button" data-i18n-title="tooltips.langToggle" title="Switch Language (English / Arabic)" aria-label="Switch Language">
+          <span class="lang-badge active" data-lang="en">EN</span>
+          <span class="lang-divider">/</span>
+          <span class="lang-badge" data-lang="ar">AR</span>
+        </button>
+
+        <!-- Theme Toggle with Smooth Spring + Morphing Sun/Moon SVG -->
+        <button id="btnThemeToggle" class="theme-toggle" type="button" data-i18n-title="tooltips.themeToggle" title="Switch Dark / Light Theme" aria-label="Toggle Dark/Light Theme">
+          <span class="theme-ripple" aria-hidden="true"></span>
+          <svg class="theme-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <g class="sun-rays" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="12" y1="2" x2="12" y2="4.2" />
+              <line x1="12" y1="19.8" x2="12" y2="22" />
+              <line x1="4.93" y1="4.93" x2="6.49" y2="6.49" />
+              <line x1="17.51" y1="17.51" x2="19.07" y2="19.07" />
+              <line x1="2" y1="12" x2="4.2" y2="12" />
+              <line x1="19.8" y1="12" x2="22" y2="12" />
+              <line x1="4.93" y1="19.07" x2="6.49" y2="17.51" />
+              <line x1="17.51" y1="6.49" x2="19.07" y2="4.93" />
+            </g>
+            <mask id="moonMask">
+              <rect x="0" y="0" width="24" height="24" fill="white" />
+              <circle class="moon-cutout" cx="17" cy="7" r="6" fill="black" />
+            </mask>
+            <circle class="sun-moon-core" cx="12" cy="12" r="5.5" fill="currentColor" mask="url(#moonMask)" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- =====================================================================
+         INITIAL WELCOME GATE (Shown when no controller or demo is active)
+         ===================================================================== -->
+    <section id="welcomeGate" class="welcome-gate">
+      <div class="welcome-card glass">
+        <div class="radar-emblem" aria-hidden="true">
+          <span class="radar-ring ring-outer"></span>
+          <span class="radar-ring ring-inner"></span>
+          <div class="radar-core">
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 22h28a12 12 0 0 1 11.6 15l-1.7 6.2a4.6 4.6 0 0 1-8.1 1.6l-4.5-5.3H20.7l-4.5 5.3a4.6 4.6 0 0 1-8.1-1.6L6.4 37A12 12 0 0 1 18 22Z" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" />
+              <path d="M19 29v7M15.5 32.5h7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" />
+              <circle cx="43.5" cy="29.5" r="2.2" fill="currentColor" />
+              <circle cx="48" cy="33.5" r="2.2" fill="currentColor" />
+              <circle cx="39" cy="33.5" r="2.2" fill="currentColor" />
+              <circle cx="43.5" cy="37.5" r="2.2" fill="currentColor" />
+            </svg>
+          </div>
+        </div>
+
+        <span class="welcome-kicker" data-i18n="welcome.kicker">Web Gamepad &amp; WebHID Studio</span>
+        <h1 class="welcome-title" data-i18n="welcome.title">Connect Your Controller</h1>
+        <p class="welcome-sub" data-i18n="welcome.subtitle">
+          Plug in via USB or pair over Bluetooth and press any button, or connect via WebHID for deep hardware, battery, and authenticity diagnostics.
+        </p>
+
+        <div class="welcome-actions">
+          <button id="btnWelcomeWebHID" class="btn btn-primary btn-lg btn-pill-shape btn-glow" type="button">
+            <svg class="btn-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M7 7V4a1 1 0 011-1h4a1 1 0 011 1v3M5 7h10v4a5 5 0 01-10 0V7zM10 16v2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span data-i18n="actions.connectWebHID">Connect Controller (WebHID)</span>
+          </button>
+
+          <button id="btnWelcomeSim" class="btn btn-outline btn-lg btn-pill-shape" type="button" data-i18n-title="tooltips.simPad" title="Preview interactive diagnostics without physical hardware">
+            <svg class="btn-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polygon points="7 5 16 10 7 15 7 5" stroke-linejoin="round" />
+            </svg>
+            <span data-i18n="actions.tryDemo">Try Virtual Demo</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ACTIVE DIAGNOSTICS DASHBOARD (Revealed when connected or in Demo)
+         ===================================================================== -->
+    <div id="dashboardView" class="dashboard-view hidden">
+      <!-- Connection & Identity Header Card -->
+      <section id="connectionBanner" class="hero-card glass">
+        <div class="hero-main">
+          <div class="controller-identity">
+            <div id="brandLogoBox" class="brand-logo-box" aria-hidden="true"></div>
+            <div class="identity-details">
+              <div class="identity-badges">
+                <span id="connectionStatusPill" class="status-pill status-waiting">
+                  <span class="pulse-dot"></span>
+                  <span id="connectionStatusText" data-i18n="connection.waiting">Waiting for Controller...</span>
+                </span>
+                <span id="transportBadge" class="meta-badge hidden">—</span>
+                <span id="apiModeBadge" class="meta-badge hidden">—</span>
+              </div>
+              <h1 id="controllerModelName" class="controller-title" data-i18n="connection.promptTitle">
+                Connect or Press Any Button
+              </h1>
+              <p id="controllerModelSub" class="controller-sub" data-i18n="connection.promptSub">
+                Plug in via USB or pair via Bluetooth, then press any button for Gamepad API detection or click WebHID for deep hardware diagnostics.
+              </p>
+            </div>
+          </div>
+
+          <div class="hero-cta-group">
+            <button id="btnConnectWebHID" class="btn btn-primary btn-pill-shape btn-glow" type="button">
+              <svg class="btn-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M7 7V4a1 1 0 011-1h4a1 1 0 011 1v3M5 7h10v4a5 5 0 01-10 0V7zM10 16v2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span data-i18n="actions.connectWebHID">Connect Controller (WebHID)</span>
+            </button>
+            <button id="btnDisconnectWebHID" class="btn btn-ghost btn-pill-shape hidden" type="button">
+              <span data-i18n="actions.disconnectWebHID">Disconnect WebHID</span>
+            </button>
+            <button id="btnToggleSim" class="btn btn-outline btn-sm btn-pill-shape" type="button" data-i18n-title="tooltips.simPad" title="Preview interactive diagnostics without physical hardware">
+              <span id="simBtnLabel" data-i18n="actions.simStart">Virtual Demo Pad</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Browser / USB Guidance Notice -->
+        <div id="capabilityNotice" class="capability-notice">
+          <svg class="notice-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="10" cy="10" r="8" />
+            <path d="M10 9v4.5M10 6.2h.01" stroke-linecap="round" />
+          </svg>
+          <div id="capabilityNoticeText" class="notice-text"></div>
+        </div>
+      </section>
+
+      <!-- Primary Dashboard Grid: Interactive SVG Visualizer + Hardware & Authenticity -->
+      <section class="grid-2-col">
+        <!-- Interactive Controller SVG Visualizer -->
+        <article class="card glass visualizer-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" data-i18n="visualizer.title">Live Interactive Map</h2>
+              <p class="card-desc" data-i18n="visualizer.desc">Real-time button, trigger pressure, D-pad, and stick telemetry</p>
+            </div>
+            <div class="card-header-badges">
+              <span id="activeInputsCount" class="mono-chip"><span id="activeInputsNum">0</span> <span data-i18n="visualizer.active">active</span></span>
+            </div>
+          </div>
+
+          <div id="controllerSvgContainer" class="controller-svg-stage" role="img" aria-label="Interactive Controller Diagram"></div>
+
+          <div class="visualizer-footer">
+            <div class="mini-telemetry">
+              <span class="mini-label">LX / LY</span>
+              <span id="vizLeftStick" class="mono-val">+0.000, +0.000</span>
+            </div>
+            <div class="mini-telemetry">
+              <span class="mini-label">RX / RY</span>
+              <span id="vizRightStick" class="mono-val">+0.000, +0.000</span>
+            </div>
+            <div class="mini-telemetry">
+              <span class="mini-label">L2 / R2</span>
+              <span id="vizTriggers" class="mono-val">0% / 0%</span>
+            </div>
+            <div id="imuTelemetryChip" class="mini-telemetry hidden">
+              <span class="mini-label" data-i18n="visualizer.gyro">IMU Gyro</span>
+              <span id="vizGyro" class="mono-val">0, 0, 0</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Hardware & Authenticity Card -->
+        <article class="card glass authenticity-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" data-i18n="hardware.title">Hardware &amp; Authenticity</h2>
+              <p class="card-desc" data-i18n="hardware.desc">VID/PID verification, HID descriptor structure, battery &amp; firmware inspection</p>
+            </div>
+            <div id="batteryWidget" class="battery-widget" data-i18n-title="tooltips.battery" title="Real-time WebHID Battery Telemetry">
+              <svg class="battery-svg" viewBox="0 0 36 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="1" y="2" width="30" height="14" rx="3.5" stroke="currentColor" stroke-width="1.8" />
+                <path d="M33 6.5v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                <rect id="batteryFillRect" x="3.5" y="4.5" width="0" height="9" rx="1.8" fill="currentColor" />
+                <path id="batteryBolt" class="hidden" d="M17.2 4.5L13.5 9.5H16.5L14.8 13.5L19.5 8.2H16.2L17.2 4.5Z" fill="#060A12" stroke="#FBBF24" stroke-width="0.6" />
+              </svg>
+              <div class="battery-meta">
+                <span id="batteryPercent" class="mono-val">—</span>
+                <span id="batteryState" class="battery-state" data-i18n="hardware.batteryNA">Unavailable</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Authenticity Verdict Box -->
+          <div id="authenticityBox" class="auth-verdict auth-unverified">
+            <div class="auth-verdict-top">
+              <div class="auth-badge-wrap">
+                <span id="authStatusIcon" class="auth-icon" aria-hidden="true"></span>
+                <div>
+                  <span class="auth-kicker" data-i18n="hardware.authLabel">Authenticity Assessment</span>
+                  <div id="authStatusTitle" class="auth-title" data-i18n="hardware.authUnverified">Unverified — Connect via WebHID for deep check</div>
+                </div>
+              </div>
+              <span id="authScorePill" class="mono-chip">—</span>
+            </div>
+            <p id="authSummaryText" class="auth-summary" data-i18n="hardware.authSummaryIdle">
+              Connect a controller and grant WebHID access to inspect HID descriptors, feature reports, and sensor authenticity.
+            </p>
+            <ul id="authChecksList" class="auth-checks-list"></ul>
+          </div>
+
+          <!-- Hardware Metadata Grid -->
+          <div class="meta-grid">
+            <div class="meta-cell">
+              <span class="meta-label" data-i18n="hardware.vidPid">VID / PID</span>
+              <span id="metaVidPid" class="meta-value mono-val">—</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-label" data-i18n="hardware.serialMac">Serial / MAC Address</span>
+              <span id="metaSerial" class="meta-value mono-val">—</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-label" data-i18n="hardware.firmware">Firmware Version</span>
+              <span id="metaFirmware" class="meta-value mono-val">—</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-label" data-i18n="hardware.boardRev">Board Revision</span>
+              <span id="metaBoard" class="meta-value mono-val">—</span>
+            </div>
+            <div class="meta-cell meta-cell-wide">
+              <span class="meta-label" data-i18n="hardware.mfgDate">Estimated Mfg Date / Era</span>
+              <span id="metaMfgDate" class="meta-value mono-val">—</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Diagnostics & Testing Suite -->
+      <section class="section-block">
+        <div class="section-heading">
+          <div>
+            <h2 class="section-title" data-i18n="diagnostics.sectionTitle">Precision Diagnostics &amp; Testing Suite</h2>
+            <p class="section-desc" data-i18n="diagnostics.sectionDesc">Sub-millisecond stick drift analysis, circularity scoring, polling rate telemetry, triggers, and actuators</p>
+          </div>
+        </div>
+
+        <div class="diagnostics-grid">
+          <!-- Stick Drift & Circularity -->
+          <article class="card glass diag-sticks-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" data-i18n="sticks.title">Analog Stick Drift &amp; Circularity</h3>
+                <p class="card-desc" data-i18n="sticks.desc">Rotate sticks slowly along the outer rim to compute circularity error %</p>
+              </div>
+              <div class="header-controls">
+                <label class="inline-control" data-i18n-title="tooltips.deadzone" title="Preview inner deadzone radius on stick plots">
+                  <span data-i18n="sticks.deadzone">Deadzone</span>
+                  <input id="deadzonePreviewSlider" type="range" min="0" max="0.30" step="0.01" value="0.05" />
+                  <span id="deadzonePreviewVal" class="mono-val">5%</span>
+                </label>
+                <button id="btnResetCircularity" class="btn btn-ghost btn-xs btn-pill-shape" type="button" data-i18n="sticks.resetTrace">Reset Trace</button>
+              </div>
+            </div>
+
+            <div class="sticks-dual-grid">
+              <!-- Left Stick -->
+              <div class="stick-panel">
+                <div class="stick-panel-head">
+                  <span class="stick-name" data-i18n="sticks.leftStick">Left Stick (LS)</span>
+                  <span id="leftDriftBadge" class="status-chip chip-neutral" data-i18n="sticks.idle">Waiting</span>
+                </div>
+                <div class="canvas-square-wrap">
+                  <canvas id="canvasLeftStick" width="280" height="280"></canvas>
+                </div>
+                <div class="stick-metrics">
+                  <div><span data-i18n="sticks.coords">X / Y</span><strong id="leftCoords" class="mono-val">+0.000 / +0.000</strong></div>
+                  <div><span data-i18n="sticks.restDrift">Rest Drift</span><strong id="leftDriftVal" class="mono-val">0.0%</strong></div>
+                  <div><span data-i18n="sticks.circularity">Circularity Err</span><strong id="leftCircErr" class="mono-val">—</strong></div>
+                </div>
+              </div>
+
+              <!-- Right Stick -->
+              <div class="stick-panel">
+                <div class="stick-panel-head">
+                  <span class="stick-name" data-i18n="sticks.rightStick">Right Stick (RS)</span>
+                  <span id="rightDriftBadge" class="status-chip chip-neutral" data-i18n="sticks.idle">Waiting</span>
+                </div>
+                <div class="canvas-square-wrap">
+                  <canvas id="canvasRightStick" width="280" height="280"></canvas>
+                </div>
+                <div class="stick-metrics">
+                  <div><span data-i18n="sticks.coords">X / Y</span><strong id="rightCoords" class="mono-val">+0.000 / +0.000</strong></div>
+                  <div><span data-i18n="sticks.restDrift">Rest Drift</span><strong id="rightDriftVal" class="mono-val">0.0%</strong></div>
+                  <div><span data-i18n="sticks.circularity">Circularity Err</span><strong id="rightCircErr" class="mono-val">—</strong></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Polling Rate & Latency Analyzer -->
+          <article class="card glass diag-polling-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" data-i18n="polling.title">Polling Rate &amp; Latency</h3>
+                <p class="card-desc" id="pollingSourceLabel" data-i18n="polling.desc">Measures hardware HID interrupt or Gamepad input interval</p>
+              </div>
+              <button id="btnResetPolling" class="btn btn-ghost btn-xs btn-pill-shape" type="button" data-i18n="actions.reset">Reset</button>
+            </div>
+
+            <div class="polling-hero">
+              <div class="polling-stat-big">
+                <span id="pollingHzValue" class="big-mono">—</span>
+                <span class="big-unit">Hz</span>
+              </div>
+              <div class="polling-stat-sub">
+                <div class="stat-row"><span data-i18n="polling.interval">Avg Interval</span><strong id="pollingAvgMs" class="mono-val">— ms</strong></div>
+                <div class="stat-row"><span data-i18n="polling.minMax">Min / Max</span><strong id="pollingMinMaxMs" class="mono-val">— / — ms</strong></div>
+                <div class="stat-row"><span data-i18n="polling.jitter">Jitter (σ)</span><strong id="pollingJitterMs" class="mono-val">— ms</strong></div>
+              </div>
+            </div>
+
+            <div class="sparkline-wrap">
+              <canvas id="canvasPollingSparkline" width="520" height="140"></canvas>
+            </div>
+
+            <p id="pollingHint" class="micro-hint" data-i18n="polling.hint">
+              Tip: Connect via WebHID for true hardware interrupt rate (up to 1000Hz). Standard Gamepad API is bounded by display refresh rate.
+            </p>
+          </article>
+
+          <!-- Triggers & Buttons Test -->
+          <article class="card glass diag-triggers-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" data-i18n="triggers.title">Triggers &amp; Button Matrix</h3>
+                <p class="card-desc" data-i18n="triggers.desc">Analog travel resolution (0–100%) and live press history</p>
+              </div>
+              <button id="btnClearLog" class="btn btn-ghost btn-xs btn-pill-shape" type="button" data-i18n="triggers.clearLog">Clear Log</button>
+            </div>
+
+            <div class="triggers-bars">
+              <div class="trigger-row">
+                <div class="trigger-label-row">
+                  <span data-i18n="triggers.left">L2 / LT Trigger</span>
+                  <span id="l2PercentVal" class="mono-val">0.0%</span>
+                </div>
+                <div class="progress-track">
+                  <div id="l2BarFill" class="progress-fill"></div>
+                </div>
+              </div>
+              <div class="trigger-row">
+                <div class="trigger-label-row">
+                  <span data-i18n="triggers.right">R2 / RT Trigger</span>
+                  <span id="r2PercentVal" class="mono-val">0.0%</span>
+                </div>
+                <div class="progress-track">
+                  <div id="r2BarFill" class="progress-fill"></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="buttonMatrix" class="button-matrix" aria-label="Button States"></div>
+
+            <div class="history-box">
+              <div class="history-head">
+                <span data-i18n="triggers.history">Press History Log</span>
+                <span id="historyCount" class="mono-chip">0</span>
+              </div>
+              <div id="buttonHistoryLog" class="history-log"></div>
+            </div>
+          </article>
+
+          <!-- Haptics / Rumble & LED Tester -->
+          <article class="card glass diag-haptics-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" data-i18n="haptics.title">Haptics, Rumble &amp; RGB LED</h3>
+                <p class="card-desc" data-i18n="haptics.desc">Test dual vibration actuators and controller lightbar colors</p>
+              </div>
+            </div>
+
+            <div class="haptics-controls">
+              <div class="slider-group">
+                <div class="slider-head">
+                  <label for="rumbleStrongSlider" data-i18n="haptics.leftMotor">Left Motor (Strong / Low-Freq)</label>
+                  <span id="rumbleStrongVal" class="mono-val">75%</span>
+                </div>
+                <input id="rumbleStrongSlider" type="range" min="0" max="100" value="75" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head">
+                  <label for="rumbleWeakSlider" data-i18n="haptics.rightMotor">Right Motor (Weak / High-Freq)</label>
+                  <span id="rumbleWeakVal" class="mono-val">75%</span>
+                </div>
+                <input id="rumbleWeakSlider" type="range" min="0" max="100" value="75" />
+              </div>
+
+              <div class="rumble-btn-row">
+                <button id="btnTestLeftRumble" class="btn btn-outline btn-sm btn-pill-shape" type="button" data-i18n="haptics.pulseLeft">Pulse Left</button>
+                <button id="btnTestRightRumble" class="btn btn-outline btn-sm btn-pill-shape" type="button" data-i18n="haptics.pulseRight">Pulse Right</button>
+                <button id="btnTestDualRumble" class="btn btn-primary btn-sm btn-pill-shape" type="button" data-i18n="haptics.testBoth">Test Dual Rumble</button>
+                <button id="btnStopRumble" class="btn btn-ghost btn-sm btn-pill-shape" type="button" data-i18n="haptics.stop">Stop</button>
+              </div>
+            </div>
+
+            <div class="led-section">
+              <div class="led-head">
+                <span data-i18n="haptics.ledTitle">RGB Lightbar (Sony WebHID)</span>
+                <span id="ledSupportBadge" class="status-chip chip-neutral" data-i18n="haptics.ledRequiresHid">Requires WebHID</span>
+              </div>
+
+              <div class="led-controls">
+                <input id="ledColorPicker" type="color" value="#78c6ff" class="color-picker" aria-label="Lightbar Color" />
+                <div class="led-swatches">
+                  <button class="swatch" data-color="#78c6ff" style="--swatch:#78c6ff" title="Sky Glow" type="button"></button>
+                  <button class="swatch" data-color="#0070d1" style="--swatch:#0070d1" title="PS Blue" type="button"></button>
+                  <button class="swatch" data-color="#10b981" style="--swatch:#10b981" title="Emerald" type="button"></button>
+                  <button class="swatch" data-color="#ef4444" style="--swatch:#ef4444" title="Crimson" type="button"></button>
+                  <button class="swatch" data-color="#a855f7" style="--swatch:#a855f7" title="Violet" type="button"></button>
+                </div>
+                <button id="btnLedRainbow" class="btn btn-outline btn-xs btn-pill-shape" type="button" data-i18n="haptics.rainbow">Rainbow</button>
+                <button id="btnLedOff" class="btn btn-ghost btn-xs btn-pill-shape" type="button" data-i18n="haptics.off">Off</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Calibration Wizard Section -->
+      <section class="section-block">
+        <div class="section-heading">
+          <div>
+            <h2 class="section-title" data-i18n="calibration.sectionTitle">Controller Calibration Wizard</h2>
+            <p class="section-desc" data-i18n="calibration.sectionDesc">Universal software calibration profiles plus experimental WebHID hardware hooks for DualSense / DualShock 4</p>
+          </div>
+          <div class="mode-tabs" role="tablist">
+            <button id="tabSoftCal" class="tab-btn active" role="tab" aria-selected="true" type="button" data-i18n="calibration.tabSoftware">
+              Software Calibration (Universal)
+            </button>
+            <button id="tabHardCal" class="tab-btn" role="tab" aria-selected="false" type="button" data-i18n="calibration.tabHardware">
+              Hardware Mode (WebHID Sony)
+            </button>
+          </div>
+        </div>
+
+        <!-- Software Calibration Panel -->
+        <article id="panelSoftCal" class="card glass calibration-card">
+          <div class="wizard-stepper">
+            <div class="step-pill active" data-step="1">
+              <span class="step-num">1</span>
+              <span data-i18n="calibration.step1">Center &amp; Rest</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-pill" data-step="2">
+              <span class="step-num">2</span>
+              <span data-i18n="calibration.step2">Outer Bounds</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-pill" data-step="3">
+              <span class="step-num">3</span>
+              <span data-i18n="calibration.step3">Deadzone &amp; Compare</span>
+            </div>
+          </div>
+
+          <div class="wizard-body">
+            <div class="wizard-left">
+              <!-- Step 1 -->
+              <div id="calStep1" class="wizard-step-panel">
+                <h3 class="wizard-title" data-i18n="calibration.step1Title">Step 1: Calibrate Stick Center</h3>
+                <p class="wizard-desc" data-i18n="calibration.step1Desc">
+                  Release both analog sticks completely so they rest naturally without touching them, then capture the resting offset.
+                </p>
+                <div class="cal-live-readout">
+                  <div><span data-i18n="sticks.leftStick">Left Stick</span><strong id="calStep1Left" class="mono-val">+0.000, +0.000</strong></div>
+                  <div><span data-i18n="sticks.rightStick">Right Stick</span><strong id="calStep1Right" class="mono-val">+0.000, +0.000</strong></div>
+                </div>
+                <div class="wizard-actions">
+                  <button id="btnCaptureCenter" class="btn btn-primary btn-pill-shape" type="button" data-i18n="calibration.captureCenter">Capture Center Offset</button>
+                  <button id="btnNextToStep2" class="btn btn-outline btn-pill-shape" type="button" data-i18n="calibration.nextStep">Next Step →</button>
+                </div>
+              </div>
+
+              <!-- Step 2 -->
+              <div id="calStep2" class="wizard-step-panel hidden">
+                <h3 class="wizard-title" data-i18n="calibration.step2Title">Step 2: Calibrate Outer Range</h3>
+                <p class="wizard-desc" data-i18n="calibration.step2Desc">
+                  Click Start Sampling, then slowly rotate both sticks 3 full times along their outer physical edges.
+                </p>
+                <div class="cal-live-readout">
+                  <div><span data-i18n="calibration.leftBounds">Left Min/Max</span><strong id="calStep2Left" class="mono-val">[-1.00..+1.00]</strong></div>
+                  <div><span data-i18n="calibration.rightBounds">Right Min/Max</span><strong id="calStep2Right" class="mono-val">[-1.00..+1.00]</strong></div>
+                </div>
+                <div class="wizard-actions">
+                  <button id="btnStartRangeSample" class="btn btn-primary btn-pill-shape" type="button" data-i18n="calibration.startSampling">Start Range Sampling</button>
+                  <button id="btnFinishRangeSample" class="btn btn-outline btn-pill-shape hidden" type="button" data-i18n="calibration.finishSampling">Finish &amp; Apply</button>
+                  <button id="btnBackToStep1" class="btn btn-ghost btn-pill-shape" type="button" data-i18n="calibration.prevStep">← Back</button>
+                  <button id="btnNextToStep3" class="btn btn-outline btn-pill-shape" type="button" data-i18n="calibration.nextStep">Next Step →</button>
+                </div>
+              </div>
+
+              <!-- Step 3 -->
+              <div id="calStep3" class="wizard-step-panel hidden">
+                <h3 class="wizard-title" data-i18n="calibration.step3Title">Step 3: Deadzone &amp; Profile Storage</h3>
+                <p class="wizard-desc" data-i18n="calibration.step3Desc">
+                  Fine-tune inner deadzone and outer threshold, inspect Before vs. After tracking, and save the profile locally.
+                </p>
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <label for="calInnerDeadzone" data-i18n="calibration.innerDz">Inner Deadzone</label>
+                    <span id="calInnerDzVal" class="mono-val">0.05</span>
+                  </div>
+                  <input id="calInnerDeadzone" type="range" min="0" max="0.25" step="0.01" value="0.05" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <label for="calOuterThreshold" data-i18n="calibration.outerThreshold">Outer Saturation Cap</label>
+                    <span id="calOuterThresholdVal" class="mono-val">0.98</span>
+                  </div>
+                  <input id="calOuterThreshold" type="range" min="0.80" max="1.00" step="0.01" value="0.98" />
+                </div>
+                <div class="wizard-actions">
+                  <button id="btnSaveCalProfile" class="btn btn-primary btn-pill-shape" type="button" data-i18n="calibration.saveProfile">Save Profile</button>
+                  <button id="btnResetCalProfile" class="btn btn-ghost btn-pill-shape" type="button" data-i18n="calibration.resetProfile">Reset Default</button>
+                  <button id="btnBackToStep2" class="btn btn-ghost btn-pill-shape" type="button" data-i18n="calibration.prevStep">← Back</button>
+                </div>
+                <div id="calSaveFeedback" class="feedback-line"></div>
+              </div>
+            </div>
+
+            <!-- Before vs After Comparison -->
+            <div class="wizard-right">
+              <div class="compare-header">
+                <span class="compare-title" data-i18n="calibration.compareTitle">Before vs. After Calibration</span>
+                <span id="profileActiveBadge" class="status-chip chip-neutral" data-i18n="calibration.noProfile">Default</span>
+              </div>
+              <div class="compare-canvases">
+                <div class="compare-box">
+                  <span class="compare-label" data-i18n="calibration.beforeRaw">Before (Raw)</span>
+                  <canvas id="canvasCalBefore" width="200" height="200"></canvas>
+                  <span id="calBeforeVal" class="mono-val">+0.000, +0.000</span>
+                </div>
+                <div class="compare-box">
+                  <span class="compare-label" data-i18n="calibration.afterCal">After (Calibrated)</span>
+                  <canvas id="canvasCalAfter" width="200" height="200"></canvas>
+                  <span id="calAfterVal" class="mono-val">+0.000, +0.000</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Hardware Calibration Panel (WebHID DS4 / DualSense) -->
+        <article id="panelHardCal" class="card glass calibration-card hidden">
+          <div class="warning-banner">
+            <svg class="warn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div>
+              <strong data-i18n="calibration.hwWarnTitle">Safety Warning — Non-Volatile Hardware Calibration</strong>
+              <p data-i18n="calibration.hwWarnBody">
+                Hardware calibration writes feature reports directly to DualShock 4 / DualSense NVRAM over USB. Keep the controller stationary when capturing center, and avoid unplugging during writes. Newer Sony firmwares or Bluetooth connections may reject calibration writes safely without harm.
+              </p>
+            </div>
+          </div>
+
+          <div class="hw-cal-grid">
+            <div class="hw-cal-box">
+              <h4 data-i18n="calibration.hwInspectTitle">1. Inspect Stored Calibration Report</h4>
+              <p class="card-desc" data-i18n="calibration.hwInspectDesc">Reads WebHID feature report 0x05 (IMU/Stick factory calibration header) safely in read-only mode.</p>
+              <button id="btnHwReadCal" class="btn btn-outline btn-sm btn-pill-shape" type="button" data-i18n="calibration.hwReadBtn">Read Calibration Feature Report</button>
+              <pre id="hwCalReportOutput" class="code-box" data-i18n="calibration.hwWaiting">Waiting for WebHID Sony controller...</pre>
+            </div>
+
+            <div class="hw-cal-box">
+              <h4 data-i18n="calibration.hwHooksTitle">2. Stick Center &amp; Range Hooks (USB)</h4>
+              <p class="card-desc" data-i18n="calibration.hwHooksDesc">Sends Sony NVRAM calibration trigger reports (0x08 / 0x80) with error handling if rejected by firmware.</p>
+              <label class="checkbox-row">
+                <input id="chkHwConfirm" type="checkbox" />
+                <span data-i18n="calibration.hwConfirm">I understand this attempts a hardware NVRAM calibration command via USB.</span>
+              </label>
+              <div class="hw-btn-stack">
+                <button id="btnHwCalCenter" class="btn btn-primary btn-sm btn-pill-shape" type="button" disabled data-i18n="calibration.hwCenterBtn">Calibrate Stick Center (NVRAM)</button>
+                <button id="btnHwCalRangeStart" class="btn btn-outline btn-sm btn-pill-shape" type="button" disabled data-i18n="calibration.hwRangeStartBtn">Start Stick Range Calibration</button>
+                <button id="btnHwCalRangeSave" class="btn btn-outline btn-sm btn-pill-shape" type="button" disabled data-i18n="calibration.hwRangeSaveBtn">Commit Range Calibration</button>
+              </div>
+              <div id="hwCalStatusLog" class="feedback-line"></div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer glass">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-brand" data-i18n="app.title">gAmepAd Collibration</span>
+        <span class="footer-sep">•</span>
+        <span class="footer-note" data-i18n="footer.note">Pure Web Gamepad &amp; WebHID Diagnostics</span>
+      </div>
+
+      <div class="footer-right">
+        <!-- X (Twitter) -->
+        <a class="social-link" href="https://x.com/n10s_exe" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" data-i18n-title="tooltips.xProfile" title="X (@n10s_exe)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+        </a>
+
+        <!-- GitHub -->
+        <a class="social-link" href="https://github.com/im-n10s" target="_blank" rel="noopener noreferrer" aria-label="GitHub" data-i18n-title="tooltips.githubProfile" title="GitHub (im-n10s)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+        </a>
+
+        <!-- Support / Donate Button -->
+        <button id="btnOpenDonate" class="btn-support" type="button" data-i18n-title="tooltips.support" title="Support gAmepAd Collibration (BNB)">
+          <svg class="support-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+          <span data-i18n="footer.support">Support</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Crypto Donation Modal (z-index: 9999) -->
+  <div id="donateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="donateModalTitle">
+    <div class="modal-card glass">
+      <button id="btnCloseDonate" class="modal-close" type="button" data-i18n-title="tooltips.closeModal" title="Close" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <div class="bnb-header">
+        <div class="bnb-icon-ring">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M16 4L19.8 7.8L12.2 15.4L8.4 11.6L16 4Z" fill="#F3BA2F" />
+            <path d="M21.8 9.8L25.6 13.6L16 23.2L6.4 13.6L10.2 9.8L16 15.6L21.8 9.8Z" fill="#F3BA2F" />
+            <path d="M4.4 15.6L8.2 19.4L4.4 23.2L0.6 19.4L4.4 15.6Z" transform="translate(1.5 -3.4)" fill="#F3BA2F" />
+            <path d="M27.6 15.6L31.4 19.4L27.6 23.2L23.8 19.4L27.6 15.6Z" transform="translate(-1.5 -3.4)" fill="#F3BA2F" />
+            <path d="M16 24.2L19.8 20.4L23.6 24.2L16 31.8L8.4 24.2L12.2 20.4L16 24.2Z" transform="translate(0 -2.6)" fill="#F3BA2F" />
+          </svg>
+        </div>
+        <div class="bnb-badge">BNB Smart Chain (BEP-20)</div>
+        <h3 id="donateModalTitle" class="modal-title" data-i18n="donate.title">Support Development</h3>
+        <p class="modal-desc" data-i18n="donate.thankYou">
+          Thank you for using gAmepAd Collibration! If this diagnostic tool helped verify or calibrate your controller, consider supporting ongoing open-source updates via BNB.
+        </p>
+      </div>
+
+      <div class="wallet-box">
+        <span class="wallet-label" data-i18n="donate.addressLabel">BNB (BEP-20) Wallet Address</span>
+        <div class="wallet-address-row">
+          <code id="bnbAddressText" class="wallet-address">0x6D6637cbea1618AeBc626Bb3eBFa623fD55639C1</code>
+        </div>
+        <button id="btnCopyBnb" class="btn btn-bnb btn-pill-shape" type="button">
+          <svg class="copy-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="7" y="7" width="9" height="9" rx="2" />
+            <path d="M4 13V5a1.5 1.5 0 011.5-1.5H13" stroke-linecap="round" />
+          </svg>
+          <span id="copyBnbLabel" data-i18n="donate.copy">Copy Address</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Standard Classic Scripts (100% compatible with file://, GitHub Pages, and local servers) -->
+  <script src="js/i18n.js"></script>
+  <script src="js/controllerSVGs.js"></script>
+  <script src="js/gamepadManager.js"></script>
+  <script src="js/webhidManager.js"></script>
+  <script src="js/calibration.js"></script>
+  <script src="js/uiRenderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

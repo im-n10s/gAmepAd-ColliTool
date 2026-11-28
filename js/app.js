@@ -58,12 +58,25 @@
       this.rainbowTimer = null;
 
       this.calStep = 1;
+      this.calActive = false;
+      this.calCenterTimer = null;
+      this.calCenterSamples = [];
+      this.calPreDriftPct = 0;
+      this.calLeftRangeCirc = new PadPulse.CircularityTracker(72);
+      this.calRightRangeCirc = new PadPulse.CircularityTracker(72);
       this.activeDashTab = 'info';
       this.lastRawAxes = { lx: 0, ly: 0, rx: 0, ry: 0 };
       this.lastTriggers = { l2: 0, r2: 0 };
       this.micStream = null;
       this.micContext = null;
       this.micRaf = null;
+      this._boundBeforeUnload = (e) => {
+        if (this.calActive && this.calStep >= 1 && this.calStep <= 3) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      };
+      window.addEventListener('beforeunload', this._boundBeforeUnload);
 
       this.initTheme();
       this.initI18n();
@@ -95,12 +108,27 @@
       PadPulse.safeSetStorage('padpulse_theme', next);
     }
 
+    toggleLangWithSpin() {
+      const btn = document.getElementById('btnLangToggle');
+      if (btn) {
+        btn.classList.remove('is-spinning');
+        void btn.offsetWidth;
+        btn.classList.add('is-spinning');
+        setTimeout(() => btn.classList.remove('is-spinning'), 640);
+      }
+      PadPulse.i18n.toggle();
+    }
+
     initI18n() {
       PadPulse.i18n.applyToDOM();
       PadPulse.i18n.onChange(() => {
         this.refreshDeviceContext();
         this.updateCapabilityNotice();
         this.updateHardwareCalStatus();
+        if (this.calActive) {
+          const ind = document.getElementById('calStepIndicator');
+          if (ind) ind.textContent = PadPulse.i18n.t('calibration.stepOf').replace('{step}', String(this.calStep));
+        }
         if (this.activeDashTab === 'fix') {
           this.runDiagnosticScan();
         }
@@ -141,6 +169,7 @@
         this.gamepad.clearActiveSession();
         this.stopRainbow();
         this.stopMicTest();
+        this.abortGuidedCalibration();
         this.switchDashboardTab('info');
 
         this.leftCirc.reset();
@@ -205,29 +234,17 @@
 
     bindUIEvents() {
       document.getElementById('btnThemeToggle')?.addEventListener('click', () => this.toggleTheme());
-      document.getElementById('btnLangToggle')?.addEventListener('click', () => PadPulse.i18n.toggle());
+      document.getElementById('btnLangToggle')?.addEventListener('click', () => this.toggleLangWithSpin());
 
-      // Welcome Gate CTAs
+      // Welcome Gate CTA
       document.getElementById('btnWelcomeWebHID')?.addEventListener('click', () => this.handleWebHIDConnect());
-      document.getElementById('btnWelcomeSim')?.addEventListener('click', () => {
-        this.gamepad.setSimulation(true);
-        this.resetPollingStats();
-        this.refreshDeviceContext();
-      });
 
-      // Dashboard WebHID & Demo toggles
+      // Dashboard WebHID controls
       document.getElementById('btnConnectWebHID')?.addEventListener('click', () => this.handleWebHIDConnect());
       document.getElementById('btnDisconnectWebHID')?.addEventListener('click', () => this.handleHardwareDisconnect());
 
       document.getElementById('padSelector')?.addEventListener('change', (e) => {
         this.gamepad.setActiveIndex(e.target.value);
-        this.resetPollingStats();
-        this.refreshDeviceContext();
-      });
-
-      document.getElementById('btnToggleSim')?.addEventListener('click', () => {
-        const next = !this.gamepad.simActive;
-        this.gamepad.setSimulation(next);
         this.resetPollingStats();
         this.refreshDeviceContext();
       });
@@ -297,29 +314,55 @@
       document.getElementById('tabSoftCal')?.addEventListener('click', () => this.switchCalTab('soft'));
       document.getElementById('tabHardCal')?.addEventListener('click', () => this.switchCalTab('hard'));
 
-      document.getElementById('btnCaptureCenter')?.addEventListener('click', () => {
-        this.calibration.captureCenter(this.lastRawAxes);
-        this.syncCalSlidersFromProfile();
-        this.setFeedback('calSaveFeedback', PadPulse.i18n.t('calibration.centerCaptured'));
+      // Guided Calibration Start + Safety Modal
+      const safetyModal = document.getElementById('calSafetyModal');
+      const openSafetyModal = () => safetyModal?.classList.remove('hidden');
+      const closeSafetyModal = () => safetyModal?.classList.add('hidden');
+
+      document.getElementById('btnStartCalibration')?.addEventListener('click', openSafetyModal);
+      document.getElementById('btnCancelCalSafety')?.addEventListener('click', closeSafetyModal);
+      safetyModal?.addEventListener('click', (e) => {
+        if (e.target === safetyModal) closeSafetyModal();
       });
-      document.getElementById('btnNextToStep2')?.addEventListener('click', () => this.setCalStep(2));
-      document.getElementById('btnBackToStep1')?.addEventListener('click', () => this.setCalStep(1));
+      document.getElementById('btnConfirmCalSafety')?.addEventListener('click', () => {
+        closeSafetyModal();
+        this.startGuidedCalibration();
+      });
+
+      document.getElementById('btnAbortCalibration')?.addEventListener('click', () => this.abortGuidedCalibration());
+      document.getElementById('btnResampleCenter')?.addEventListener('click', () => this.runCenterSampling());
+      document.getElementById('btnNextToStep2')?.addEventListener('click', () => {
+        this.calibration.startRangeSampling();
+        this.calLeftRangeCirc.reset();
+        this.calRightRangeCirc.reset();
+        this.setCalStep(2);
+      });
+      document.getElementById('btnBackToStep1')?.addEventListener('click', () => {
+        this.calibration.samplingRange = false;
+        this.setCalStep(1);
+        this.runCenterSampling();
+      });
       document.getElementById('btnNextToStep3')?.addEventListener('click', () => {
         if (this.calibration.samplingRange) this.calibration.finishRangeSampling();
+        this.calibration.captureTriggerRest(this.lastTriggers);
         this.setCalStep(3);
       });
-      document.getElementById('btnBackToStep2')?.addEventListener('click', () => this.setCalStep(2));
-
-      document.getElementById('btnStartRangeSample')?.addEventListener('click', () => {
+      document.getElementById('btnBackToStep2')?.addEventListener('click', () => {
         this.calibration.startRangeSampling();
-        document.getElementById('btnStartRangeSample').classList.add('hidden');
-        document.getElementById('btnFinishRangeSample').classList.remove('hidden');
+        this.setCalStep(2);
       });
-      document.getElementById('btnFinishRangeSample')?.addEventListener('click', () => {
-        this.calibration.finishRangeSampling();
-        document.getElementById('btnStartRangeSample').classList.remove('hidden');
-        document.getElementById('btnFinishRangeSample').classList.add('hidden');
-        this.setFeedback('calSaveFeedback', PadPulse.i18n.t('calibration.rangeApplied'));
+      document.getElementById('btnCompleteCalibration')?.addEventListener('click', () => this.completeGuidedCalibration());
+      document.getElementById('btnCalDone')?.addEventListener('click', () => this.abortGuidedCalibration());
+      document.getElementById('btnCalRestart')?.addEventListener('click', () => this.startGuidedCalibration());
+      document.getElementById('btnCalStep4HwWrite')?.addEventListener('click', async () => {
+        const res = await this.webhid.sendHardwareCalibrationCommand('center');
+        if (res.ok) {
+          this.setFeedback('calStep4Feedback', PadPulse.i18n.t('calibration.hwSuccess'));
+        } else if (res.reason === 'needSony') {
+          this.setFeedback('calStep4Feedback', PadPulse.i18n.t('calibration.hwNeedSonyUsb'));
+        } else {
+          this.setFeedback('calStep4Feedback', `${PadPulse.i18n.t('calibration.hwRejected')} (${res.message || 'Rejected'})`);
+        }
       });
 
       const innerDz = document.getElementById('calInnerDeadzone');
@@ -334,11 +377,6 @@
       innerDz?.addEventListener('input', updateCalDz);
       outerCap?.addEventListener('input', updateCalDz);
 
-      document.getElementById('btnSaveCalProfile')?.addEventListener('click', () => {
-        this.calibration.saveCurrentProfile();
-        this.syncCalSlidersFromProfile();
-        this.setFeedback('calSaveFeedback', PadPulse.i18n.t('calibration.profileSaved'));
-      });
       document.getElementById('btnResetCalProfile')?.addEventListener('click', () => {
         this.calibration.resetCurrentProfile();
         this.syncCalSlidersFromProfile();
@@ -386,8 +424,9 @@
         if (e.target === modal) closeModal();
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
-          closeModal();
+        if (e.key === 'Escape') {
+          if (modal && !modal.classList.contains('hidden')) closeModal();
+          if (safetyModal && !safetyModal.classList.contains('hidden')) closeSafetyModal();
         }
       });
 
@@ -471,11 +510,9 @@
 
     refreshDeviceContext() {
       const hidDevice = this.webhid.device;
-      const isSim = !hidDevice && this.gamepad.simActive;
       const pad = !this.requireManualConnect ? this.gamepad.getActiveGamepad() : null;
-      const isActive = Boolean(hidDevice || pad || isSim);
+      const isActive = Boolean(hidDevice || pad);
 
-      // Clean Welcome Gate vs. Active Dashboard Gate
       document.getElementById('welcomeGate')?.classList.toggle('hidden', isActive);
       document.getElementById('dashboardView')?.classList.toggle('hidden', !isActive);
       document.getElementById('exportGroup')?.classList.toggle('hidden', !isActive);
@@ -493,8 +530,6 @@
       } else if (pad) {
         const { vid, pid } = PadPulse.parseVidPidFromGamepadId(pad.id);
         identity = PadPulse.identifyController({ vid, pid, name: pad.id });
-      } else if (isSim) {
-        identity = PadPulse.identifyController({ vid: '054c', pid: '0ce6', name: 'Virtual DualSense Simulator' });
       }
 
       const brand = identity?.brand || 'generic';
@@ -517,13 +552,7 @@
       const titleEl = document.getElementById('controllerModelName');
       const subEl = document.getElementById('controllerModelSub');
       const btnDisc = document.getElementById('btnDisconnectWebHID');
-      const simBtnLabel = document.getElementById('simBtnLabel');
-      const simBtn = document.getElementById('btnToggleSim');
 
-      const simKey = this.gamepad.simActive ? 'actions.simStop' : 'actions.simStart';
-      simBtnLabel.setAttribute('data-i18n', simKey);
-      simBtnLabel.textContent = PadPulse.i18n.t(simKey);
-      simBtn.classList.toggle('hidden', Boolean(pad || hidDevice) && !this.gamepad.simActive);
       btnDisc.classList.toggle('hidden', !hidDevice);
 
       statusPill.className = 'status-pill';
@@ -542,16 +571,11 @@
         statusText.textContent = PadPulse.i18n.t('connection.connected');
         apiBadge.textContent = PadPulse.i18n.t('connection.apiGamepad');
         apiBadge.classList.remove('hidden');
-      } else if (isSim) {
-        statusPill.classList.add('status-simulated');
-        statusText.textContent = PadPulse.i18n.t('connection.simulated');
-        apiBadge.textContent = PadPulse.i18n.t('connection.apiSim');
-        apiBadge.classList.remove('hidden');
       }
 
       if (identity) {
         titleEl.textContent = identity.model;
-        subEl.textContent = pad?.id || hidDevice?.productName || PadPulse.i18n.t('connection.simulated');
+        subEl.textContent = pad?.id || hidDevice?.productName || '';
         const tr = hidDevice ? this.webhid.transport : identity.transportHint || 'unknown';
         if (tr === 'usb') transportBadge.textContent = PadPulse.i18n.t('connection.usb');
         else if (tr === 'bluetooth') transportBadge.textContent = PadPulse.i18n.t('connection.bluetooth');
@@ -641,7 +665,7 @@
 
     startLoop() {
       const tick = () => {
-        const allowRead = !this.requireManualConnect || this.gamepad.simActive || Boolean(this.webhid.device);
+        const allowRead = !this.requireManualConnect || Boolean(this.webhid.device);
         const state = allowRead ? this.gamepad.readNormalizedState() : null;
         const now = performance.now();
 
@@ -687,27 +711,51 @@
           PadPulse.updateButtonMatrix(document.getElementById('buttonMatrix'), state.buttons);
           this.trackButtonHistory(state.buttons);
 
-          if (this.calibration.samplingRange) {
-            this.calibration.updateRangeSampling(state.axes);
-            const lb = this.calibration.tempBounds.left;
-            const rb = this.calibration.tempBounds.right;
-            document.getElementById('calStep2Left').textContent = `[${lb.minX.toFixed(2)}..${lb.maxX.toFixed(2)}]`;
-            document.getElementById('calStep2Right').textContent = `[${rb.minX.toFixed(2)}..${rb.maxX.toFixed(2)}]`;
+          // Guided Calibration Live Telemetry
+          if (this.calActive) {
+            document.getElementById('calStep1Left').textContent = `${fmtAxis(state.axes.lx)}, ${fmtAxis(state.axes.ly)}`;
+            document.getElementById('calStep1Right').textContent = `${fmtAxis(state.axes.rx)}, ${fmtAxis(state.axes.ry)}`;
+
+            if (this.calStep === 2 && this.calibration.samplingRange) {
+              this.calibration.updateRangeSampling(state.axes);
+              this.calLeftRangeCirc.record(state.axes.lx, state.axes.ly);
+              this.calRightRangeCirc.record(state.axes.rx, state.axes.ry);
+              PadPulse.drawStickCanvas(document.getElementById('canvasCalRangeL'), state.axes.lx, state.axes.ly, 0, this.calLeftRangeCirc);
+              PadPulse.drawStickCanvas(document.getElementById('canvasCalRangeR'), state.axes.rx, state.axes.ry, 0, this.calRightRangeCirc);
+              document.getElementById('calLeftCoverage').textContent = `${this.calLeftRangeCirc.getCoveragePercent()}%`;
+              document.getElementById('calRightCoverage').textContent = `${this.calRightRangeCirc.getCoveragePercent()}%`;
+              const lb = this.calibration.tempBounds.left;
+              const rb = this.calibration.tempBounds.right;
+              document.getElementById('calStep2Left').textContent = `[${lb.minX.toFixed(2)}..${lb.maxX.toFixed(2)}]`;
+              document.getElementById('calStep2Right').textContent = `[${rb.minX.toFixed(2)}..${rb.maxX.toFixed(2)}]`;
+            }
+
+            if (this.calStep === 3) {
+              this.calibration.updateTriggerRange(state.triggers);
+              const tLive = this.calibration.applyToTriggers(state.triggers);
+              const curL2 = state.triggers.l2 * 100;
+              const curR2 = state.triggers.r2 * 100;
+              const peakL2 = (this.calibration.tempTriggers?.l2Max ?? state.triggers.l2) * 100;
+              const peakR2 = (this.calibration.tempTriggers?.r2Max ?? state.triggers.r2) * 100;
+              document.getElementById('calL2Bar').style.width = `${(tLive.l2 * 100).toFixed(1)}%`;
+              document.getElementById('calR2Bar').style.width = `${(tLive.r2 * 100).toFixed(1)}%`;
+              document.getElementById('calL2Peak').textContent = `${curL2.toFixed(1)}% (Peak: ${Math.round(peakL2)}%)`;
+              document.getElementById('calR2Peak').textContent = `${curR2.toFixed(1)}% (Peak: ${Math.round(peakR2)}%)`;
+            }
+
+            if (this.calStep === 4) {
+              const calibrated = this.calibration.applyToAxes(state.axes);
+              PadPulse.drawCalCompareCanvas(document.getElementById('canvasCalBefore'), state.axes.lx, state.axes.ly, 0);
+              PadPulse.drawCalCompareCanvas(
+                document.getElementById('canvasCalAfter'),
+                calibrated.lx,
+                calibrated.ly,
+                this.calibration.currentProfile.innerDeadzone
+              );
+              document.getElementById('calBeforeVal').textContent = `${fmtAxis(state.axes.lx)}, ${fmtAxis(state.axes.ly)}`;
+              document.getElementById('calAfterVal').textContent = `${fmtAxis(calibrated.lx)}, ${fmtAxis(calibrated.ly)}`;
+            }
           }
-
-          document.getElementById('calStep1Left').textContent = `${fmtAxis(state.axes.lx)}, ${fmtAxis(state.axes.ly)}`;
-          document.getElementById('calStep1Right').textContent = `${fmtAxis(state.axes.rx)}, ${fmtAxis(state.axes.ry)}`;
-
-          const calibrated = this.calibration.applyToAxes(state.axes);
-          PadPulse.drawCalCompareCanvas(document.getElementById('canvasCalBefore'), state.axes.lx, state.axes.ly, 0);
-          PadPulse.drawCalCompareCanvas(
-            document.getElementById('canvasCalAfter'),
-            calibrated.lx,
-            calibrated.ly,
-            this.calibration.currentProfile.innerDeadzone
-          );
-          document.getElementById('calBeforeVal').textContent = `${fmtAxis(state.axes.lx)}, ${fmtAxis(state.axes.ly)}`;
-          document.getElementById('calAfterVal').textContent = `${fmtAxis(calibrated.lx)}, ${fmtAxis(calibrated.ly)}`;
         }
 
         if (now - this.lastSparklineRedraw > 120) {
@@ -886,14 +934,118 @@
 
     setCalStep(step) {
       this.calStep = step;
-      [1, 2, 3].forEach((n) => {
-        document.getElementById(`calStep${n}`).classList.toggle('hidden', n !== step);
+      [1, 2, 3, 4].forEach((n) => {
+        document.getElementById(`calStep${n}`)?.classList.toggle('hidden', n !== step);
       });
       document.querySelectorAll('.step-pill').forEach((pill) => {
         const s = Number(pill.dataset.step);
         pill.classList.toggle('active', s === step);
         pill.classList.toggle('done', s < step);
       });
+      const ind = document.getElementById('calStepIndicator');
+      if (ind) ind.textContent = PadPulse.i18n.t('calibration.stepOf').replace('{step}', String(step));
+      const bar = document.getElementById('calOverallProgress');
+      if (bar) bar.style.width = `${step * 25}%`;
+    }
+
+    startGuidedCalibration() {
+      this.calActive = true;
+      this.calPreDriftPct = Math.max(
+        Math.hypot(this.lastRawAxes.lx, this.lastRawAxes.ly) * 100,
+        Math.hypot(this.lastRawAxes.rx, this.lastRawAxes.ry) * 100
+      );
+      document.getElementById('calIntroView')?.classList.add('hidden');
+      document.getElementById('calActiveWizard')?.classList.remove('hidden');
+      this.setFeedback('calStep4Feedback', '');
+      this.setCalStep(1);
+      this.runCenterSampling();
+    }
+
+    abortGuidedCalibration() {
+      this.calActive = false;
+      this.calibration.samplingRange = false;
+      if (this.calCenterTimer) {
+        clearInterval(this.calCenterTimer);
+        this.calCenterTimer = null;
+      }
+      document.getElementById('calActiveWizard')?.classList.add('hidden');
+      document.getElementById('calIntroView')?.classList.remove('hidden');
+    }
+
+    runCenterSampling() {
+      if (this.calCenterTimer) {
+        clearInterval(this.calCenterTimer);
+        this.calCenterTimer = null;
+      }
+      this.calCenterSamples = [];
+      const nextBtn = document.getElementById('btnNextToStep2');
+      const fill = document.getElementById('calCenterProgressFill');
+      const pctEl = document.getElementById('calCenterPct');
+      const statusEl = document.getElementById('calCenterStatusLabel');
+
+      if (nextBtn) nextBtn.disabled = true;
+      if (fill) fill.style.width = '0%';
+      if (pctEl) pctEl.textContent = '0%';
+      if (statusEl) statusEl.textContent = PadPulse.i18n.t('calibration.samplingCenter');
+
+      let step = 0;
+      const totalSteps = 20; // ~1.6s smooth sampling
+      this.calCenterTimer = setInterval(() => {
+        if (!this.calActive || this.calStep !== 1) {
+          clearInterval(this.calCenterTimer);
+          this.calCenterTimer = null;
+          return;
+        }
+        this.calCenterSamples.push({ ...this.lastRawAxes });
+        step++;
+        const pct = Math.round((step / totalSteps) * 100);
+        if (fill) fill.style.width = `${pct}%`;
+        if (pctEl) pctEl.textContent = `${pct}%`;
+
+        if (step >= totalSteps) {
+          clearInterval(this.calCenterTimer);
+          this.calCenterTimer = null;
+          const n = this.calCenterSamples.length || 1;
+          const avg = this.calCenterSamples.reduce(
+            (acc, s) => ({ lx: acc.lx + s.lx, ly: acc.ly + s.ly, rx: acc.rx + s.rx, ry: acc.ry + s.ry }),
+            { lx: 0, ly: 0, rx: 0, ry: 0 }
+          );
+          this.calibration.captureCenter({
+            lx: avg.lx / n,
+            ly: avg.ly / n,
+            rx: avg.rx / n,
+            ry: avg.ry / n,
+          });
+          if (statusEl) statusEl.textContent = PadPulse.i18n.t('calibration.centerCaptured');
+          if (nextBtn) nextBtn.disabled = false;
+        }
+      }, 80);
+    }
+
+    completeGuidedCalibration() {
+      this.calibration.finishTriggerCalibration();
+      this.calibration.saveCurrentProfile();
+      this.syncCalSlidersFromProfile();
+      this.setCalStep(4);
+
+      const postAxes = this.calibration.applyToAxes(this.lastRawAxes);
+      const postDriftPct = Math.max(
+        Math.hypot(postAxes.lx, postAxes.ly) * 100,
+        Math.hypot(postAxes.rx, postAxes.ry) * 100
+      );
+      const driftSummary = document.getElementById('calDriftSummary');
+      if (driftSummary) {
+        driftSummary.textContent = `${this.calPreDriftPct.toFixed(1)}% → ${postDriftPct.toFixed(1)}%`;
+      }
+      const tr = this.calibration.currentProfile.triggers;
+      const trigSummary = document.getElementById('calTriggerSummary');
+      if (trigSummary && tr) {
+        trigSummary.textContent = `L2 [${Math.round(tr.l2Min * 100)}–${Math.round(tr.l2Max * 100)}%] / R2 [${Math.round(tr.r2Min * 100)}–${Math.round(tr.r2Max * 100)}%]`;
+      }
+
+      const hwBtn = document.getElementById('btnCalStep4HwWrite');
+      const isSonyHid = Boolean(this.webhid.device?.opened && this.webhid.identity?.vid === '054c');
+      if (hwBtn) hwBtn.classList.toggle('hidden', !isSonyHid);
     }
 
     syncCalSlidersFromProfile() {

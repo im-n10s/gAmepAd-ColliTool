@@ -1,6 +1,6 @@
 /**
  * calibration.js — Software Calibration Profiles (localStorage), Circularity Error,
- * Resting Drift Analysis, and Before/After Transform Engine.
+ * Trigger Travel Calibration, and Before/After Transform Engine.
  * Plain classic script attached to window.PadPulse
  */
 ((PadPulse) => {
@@ -20,6 +20,7 @@
     return {
       left: { cx: 0, cy: 0, minX: -1, maxX: 1, minY: -1, maxY: 1 },
       right: { cx: 0, cy: 0, minX: -1, maxX: 1, minY: -1, maxY: 1 },
+      triggers: { l2Min: 0, l2Max: 1, r2Min: 0, r2Max: 1 },
       innerDeadzone: 0.05,
       outerThreshold: 0.98,
       calibrated: false,
@@ -34,6 +35,7 @@
       this.currentProfile = createDefaultProfile();
       this.samplingRange = false;
       this.tempBounds = null;
+      this.tempTriggers = null;
     }
 
     loadAll() {
@@ -56,7 +58,9 @@
     setControllerKey(key) {
       this.activeKey = key || 'default';
       if (this.profiles[this.activeKey]) {
-        this.currentProfile = cloneObj(this.profiles[this.activeKey]);
+        const merged = { ...createDefaultProfile(), ...cloneObj(this.profiles[this.activeKey]) };
+        if (!merged.triggers) merged.triggers = createDefaultProfile().triggers;
+        this.currentProfile = merged;
       } else {
         this.currentProfile = createDefaultProfile();
       }
@@ -71,11 +75,54 @@
       this.currentProfile.calibrated = true;
     }
 
+    captureTriggerRest(triggers) {
+      if (!this.currentProfile.triggers) this.currentProfile.triggers = createDefaultProfile().triggers;
+      this.currentProfile.triggers.l2Min = clamp(triggers.l2 ?? 0, 0, 0.25);
+      this.currentProfile.triggers.r2Min = clamp(triggers.r2 ?? 0, 0, 0.25);
+      this.tempTriggers = {
+        l2Min: this.currentProfile.triggers.l2Min,
+        l2Max: Math.max(0.65, triggers.l2 ?? 0),
+        r2Min: this.currentProfile.triggers.r2Min,
+        r2Max: Math.max(0.65, triggers.r2 ?? 0),
+      };
+    }
+
+    updateTriggerRange(triggers) {
+      if (!this.tempTriggers) {
+        this.captureTriggerRest(triggers);
+      }
+      this.tempTriggers.l2Max = Math.max(this.tempTriggers.l2Max, clamp(triggers.l2 ?? 0, 0, 1));
+      this.tempTriggers.r2Max = Math.max(this.tempTriggers.r2Max, clamp(triggers.r2 ?? 0, 0, 1));
+    }
+
+    finishTriggerCalibration() {
+      if (!this.tempTriggers) return;
+      this.currentProfile.triggers = {
+        l2Min: this.tempTriggers.l2Min,
+        l2Max: Math.max(this.tempTriggers.l2Min + 0.35, this.tempTriggers.l2Max),
+        r2Min: this.tempTriggers.r2Min,
+        r2Max: Math.max(this.tempTriggers.r2Min + 0.35, this.tempTriggers.r2Max),
+      };
+      this.currentProfile.calibrated = true;
+    }
+
+    applyToTriggers(triggers) {
+      const tr = this.currentProfile.triggers || { l2Min: 0, l2Max: 1, r2Min: 0, r2Max: 1 };
+      const norm = (val, minV, maxV) => {
+        const span = Math.max(0.35, maxV - minV);
+        return clamp((val - minV) / span, 0, 1);
+      };
+      return {
+        l2: norm(triggers.l2 ?? 0, tr.l2Min, tr.l2Max),
+        r2: norm(triggers.r2 ?? 0, tr.r2Min, tr.r2Max),
+      };
+    }
+
     startRangeSampling() {
       this.samplingRange = true;
       this.tempBounds = {
-        left: { minX: -0.5, maxX: 0.5, minY: -0.5, maxY: 0.5 },
-        right: { minX: -0.5, maxX: 0.5, minY: -0.5, maxY: 0.5 },
+        left: { minX: -0.4, maxX: 0.4, minY: -0.4, maxY: 0.4 },
+        right: { minX: -0.4, maxX: 0.4, minY: -0.4, maxY: 0.4 },
       };
     }
 
@@ -96,14 +143,14 @@
     finishRangeSampling() {
       if (!this.samplingRange || !this.tempBounds) return;
       this.samplingRange = false;
-      this.currentProfile.left.minX = this.tempBounds.left.minX;
-      this.currentProfile.left.maxX = this.tempBounds.left.maxX;
-      this.currentProfile.left.minY = this.tempBounds.left.minY;
-      this.currentProfile.left.maxY = this.tempBounds.left.maxY;
-      this.currentProfile.right.minX = this.tempBounds.right.minX;
-      this.currentProfile.right.maxX = this.tempBounds.right.maxX;
-      this.currentProfile.right.minY = this.tempBounds.right.minY;
-      this.currentProfile.right.maxY = this.tempBounds.right.maxY;
+      this.currentProfile.left.minX = Math.min(-0.6, this.tempBounds.left.minX);
+      this.currentProfile.left.maxX = Math.max(0.6, this.tempBounds.left.maxX);
+      this.currentProfile.left.minY = Math.min(-0.6, this.tempBounds.left.minY);
+      this.currentProfile.left.maxY = Math.max(0.6, this.tempBounds.left.maxY);
+      this.currentProfile.right.minX = Math.min(-0.6, this.tempBounds.right.minX);
+      this.currentProfile.right.maxX = Math.max(0.6, this.tempBounds.right.maxX);
+      this.currentProfile.right.minY = Math.min(-0.6, this.tempBounds.right.minY);
+      this.currentProfile.right.maxY = Math.max(0.6, this.tempBounds.right.maxY);
       this.currentProfile.calibrated = true;
     }
 
@@ -194,6 +241,14 @@
           this.maxRadii[idx] = Math.min(1.45, r);
         }
       }
+    }
+
+    getCoveragePercent() {
+      let filled = 0;
+      for (let i = 0; i < this.sectorCount; i++) {
+        if (this.maxRadii[i] > 0) filled++;
+      }
+      return Math.round((filled / this.sectorCount) * 100);
     }
 
     getErrorPercent() {

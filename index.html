@@ -85,11 +85,15 @@
           </svg>
         </button>
 
-        <!-- Language Switcher (AR / EN) -->
-        <button id="btnLangToggle" class="btn-pill lang-toggle" type="button" data-i18n-title="tooltips.langToggle" title="Switch Language (English / Arabic)" aria-label="Switch Language">
-          <span class="lang-badge active" data-lang="en">EN</span>
-          <span class="lang-divider">/</span>
-          <span class="lang-badge" data-lang="ar">AR</span>
+        <!-- Animated Globe Language Switcher (AR / EN) -->
+        <button id="btnLangToggle" class="icon-circle-btn lang-toggle-btn" type="button" data-i18n-title="tooltips.langToggle" title="Switch Language (English / Arabic)" aria-label="Switch Language">
+          <span class="globe-ripple" aria-hidden="true"></span>
+          <svg class="globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.2" />
+            <ellipse cx="12" cy="12" rx="4.2" ry="9.2" />
+            <path d="M3.2 9.5h17.6M3.2 14.5h17.6" stroke-linecap="round" />
+          </svg>
+          <span id="langCornerBadge" class="lang-corner-badge">EN</span>
         </button>
 
         <!-- Theme Toggle -->
@@ -151,13 +155,6 @@
             </svg>
             <span data-i18n="actions.connectWebHID">Connect Controller (WebHID)</span>
           </button>
-
-          <button id="btnWelcomeSim" class="btn btn-outline btn-lg btn-pill-shape" type="button" data-i18n-title="tooltips.simPad" title="Preview interactive diagnostics without physical hardware">
-            <svg class="btn-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
-              <polygon points="7 5 16 10 7 15 7 5" stroke-linejoin="round" />
-            </svg>
-            <span data-i18n="actions.tryDemo">Try Virtual Demo</span>
-          </button>
         </div>
       </div>
     </section>
@@ -198,9 +195,6 @@
             </button>
             <button id="btnDisconnectWebHID" class="btn btn-ghost btn-pill-shape hidden" type="button">
               <span data-i18n="actions.disconnectWebHID">Disconnect WebHID</span>
-            </button>
-            <button id="btnToggleSim" class="btn btn-outline btn-sm btn-pill-shape" type="button" data-i18n-title="tooltips.simPad" title="Preview interactive diagnostics without physical hardware">
-              <span id="simBtnLabel" data-i18n="actions.simStart">Virtual Demo Pad</span>
             </button>
           </div>
         </div>
@@ -375,108 +369,228 @@
             </div>
           </div>
 
-          <!-- Software Calibration Panel -->
+          <!-- Guided Calibration Wizard Card -->
           <article id="panelSoftCal" class="card glass calibration-card">
-            <div class="wizard-stepper">
-              <div class="step-pill active" data-step="1">
-                <span class="step-num">1</span>
-                <span data-i18n="calibration.step1">Center &amp; Rest</span>
+            <!-- Calibration Intro Gate -->
+            <div id="calIntroView" class="cal-intro-view">
+              <div class="cal-intro-head">
+                <span id="profileActiveBadge" class="status-chip chip-neutral" data-i18n="calibration.noProfile">Default</span>
+                <h3 class="cal-intro-title" data-i18n="calibration.introTitle">Guided 4-Step Controller Calibration</h3>
+                <p class="cal-intro-desc" data-i18n="calibration.introDesc">
+                  Follow four guided steps to zero resting stick drift, map full 360° analog stick bounds, calibrate L2/R2 trigger travel, and save your precision profile.
+                </p>
               </div>
-              <div class="step-line"></div>
-              <div class="step-pill" data-step="2">
-                <span class="step-num">2</span>
-                <span data-i18n="calibration.step2">Outer Bounds</span>
+
+              <div class="cal-overview-steps">
+                <div class="cal-mini-step"><span class="step-num">1</span><span data-i18n="calibration.step1">Neutral Center</span></div>
+                <div class="cal-mini-step"><span class="step-num">2</span><span data-i18n="calibration.step2">Stick Range</span></div>
+                <div class="cal-mini-step"><span class="step-num">3</span><span data-i18n="calibration.step3">Triggers (L2/R2)</span></div>
+                <div class="cal-mini-step"><span class="step-num">4</span><span data-i18n="calibration.step4">Apply &amp; Save</span></div>
               </div>
-              <div class="step-line"></div>
-              <div class="step-pill" data-step="3">
-                <span class="step-num">3</span>
-                <span data-i18n="calibration.step3">Deadzone &amp; Compare</span>
+
+              <div class="cal-intro-cta">
+                <button id="btnStartCalibration" class="btn btn-primary btn-lg btn-pill-shape btn-glow" type="button">
+                  <svg class="btn-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <polygon points="6.5 4.5 16 10 6.5 15.5 6.5 4.5" stroke-linejoin="round" />
+                  </svg>
+                  <span data-i18n="calibration.startBtn">Start Calibration</span>
+                </button>
+                <button id="btnResetCalProfile" class="btn btn-ghost btn-sm btn-pill-shape" type="button" data-i18n="calibration.resetProfile">Reset Default</button>
               </div>
+              <div id="calSaveFeedback" class="feedback-line"></div>
             </div>
 
-            <div class="wizard-body">
-              <div class="wizard-left">
-                <!-- Step 1 -->
-                <div id="calStep1" class="wizard-step-panel">
-                  <h3 class="wizard-title" data-i18n="calibration.step1Title">Step 1: Calibrate Stick Center</h3>
-                  <p class="wizard-desc" data-i18n="calibration.step1Desc">
-                    Release both analog sticks completely so they rest naturally without touching them, then capture the resting offset.
-                  </p>
-                  <div class="cal-live-readout">
-                    <div><span data-i18n="sticks.leftStick">Left Stick</span><strong id="calStep1Left" class="mono-val">+0.000, +0.000</strong></div>
-                    <div><span data-i18n="sticks.rightStick">Right Stick</span><strong id="calStep1Right" class="mono-val">+0.000, +0.000</strong></div>
-                  </div>
-                  <div class="wizard-actions">
-                    <button id="btnCaptureCenter" class="btn btn-primary btn-pill-shape" type="button" data-i18n="calibration.captureCenter">Capture Center Offset</button>
-                    <button id="btnNextToStep2" class="btn btn-outline btn-pill-shape" type="button" data-i18n="calibration.nextStep">Next Step →</button>
-                  </div>
+            <!-- Active Guided Wizard (Shown after Safety Warning confirmation) -->
+            <div id="calActiveWizard" class="cal-active-wizard hidden">
+              <div class="cal-progress-head">
+                <div class="cal-progress-meta">
+                  <span id="calStepIndicator" class="mono-chip">Step 1 of 4</span>
+                  <button id="btnAbortCalibration" class="btn btn-ghost btn-xs btn-pill-shape" type="button" data-i18n="calibration.cancelBtn">Cancel</button>
                 </div>
-
-                <!-- Step 2 -->
-                <div id="calStep2" class="wizard-step-panel hidden">
-                  <h3 class="wizard-title" data-i18n="calibration.step2Title">Step 2: Calibrate Outer Range</h3>
-                  <p class="wizard-desc" data-i18n="calibration.step2Desc">
-                    Click Start Sampling, then slowly rotate both sticks 3 full times along their outer physical edges.
-                  </p>
-                  <div class="cal-live-readout">
-                    <div><span data-i18n="calibration.leftBounds">Left Min/Max</span><strong id="calStep2Left" class="mono-val">[-1.00..+1.00]</strong></div>
-                    <div><span data-i18n="calibration.rightBounds">Right Min/Max</span><strong id="calStep2Right" class="mono-val">[-1.00..+1.00]</strong></div>
-                  </div>
-                  <div class="wizard-actions">
-                    <button id="btnStartRangeSample" class="btn btn-primary btn-pill-shape" type="button" data-i18n="calibration.startSampling">Start Range Sampling</button>
-                    <button id="btnFinishRangeSample" class="btn btn-outline btn-pill-shape hidden" type="button" data-i18n="calibration.finishSampling">Finish &amp; Apply</button>
-                    <button id="btnBackToStep1" class="btn btn-ghost btn-pill-shape" type="button" data-i18n="calibration.prevStep">← Back</button>
-                    <button id="btnNextToStep3" class="btn btn-outline btn-pill-shape" type="button" data-i18n="calibration.nextStep">Next Step →</button>
-                  </div>
-                </div>
-
-                <!-- Step 3 -->
-                <div id="calStep3" class="wizard-step-panel hidden">
-                  <h3 class="wizard-title" data-i18n="calibration.step3Title">Step 3: Deadzone &amp; Profile Storage</h3>
-                  <p class="wizard-desc" data-i18n="calibration.step3Desc">
-                    Fine-tune inner deadzone and outer threshold, inspect Before vs. After tracking, and save the profile locally.
-                  </p>
-                  <div class="slider-group">
-                    <div class="slider-head">
-                      <label for="calInnerDeadzone" data-i18n="calibration.innerDz">Inner Deadzone</label>
-                      <span id="calInnerDzVal" class="mono-val">0.05</span>
-                    </div>
-                    <input id="calInnerDeadzone" type="range" min="0" max="0.25" step="0.01" value="0.05" />
-                  </div>
-                  <div class="slider-group">
-                    <div class="slider-head">
-                      <label for="calOuterThreshold" data-i18n="calibration.outerThreshold">Outer Saturation Cap</label>
-                      <span id="calOuterThresholdVal" class="mono-val">0.98</span>
-                    </div>
-                    <input id="calOuterThreshold" type="range" min="0.80" max="1.00" step="0.01" value="0.98" />
-                  </div>
-                  <div class="wizard-actions">
-                    <button id="btnSaveCalProfile" class="btn btn-primary btn-pill-shape" type="button" data-i18n="calibration.saveProfile">Save Profile</button>
-                    <button id="btnResetCalProfile" class="btn btn-ghost btn-pill-shape" type="button" data-i18n="calibration.resetProfile">Reset Default</button>
-                    <button id="btnBackToStep2" class="btn btn-ghost btn-pill-shape" type="button" data-i18n="calibration.prevStep">← Back</button>
-                  </div>
-                  <div id="calSaveFeedback" class="feedback-line"></div>
+                <div class="progress-track cal-progress-track">
+                  <div id="calOverallProgress" class="progress-fill" style="width: 25%"></div>
                 </div>
               </div>
 
-              <!-- Before vs After Comparison -->
-              <div class="wizard-right">
-                <div class="compare-header">
-                  <span class="compare-title" data-i18n="calibration.compareTitle">Before vs. After Calibration</span>
-                  <span id="profileActiveBadge" class="status-chip chip-neutral" data-i18n="calibration.noProfile">Default</span>
+              <div class="wizard-stepper">
+                <div class="step-pill active" data-step="1">
+                  <span class="step-num">1</span>
+                  <span data-i18n="calibration.step1">Neutral Center</span>
                 </div>
-                <div class="compare-canvases">
-                  <div class="compare-box">
-                    <span class="compare-label" data-i18n="calibration.beforeRaw">Before (Raw)</span>
-                    <canvas id="canvasCalBefore" width="200" height="200"></canvas>
-                    <span id="calBeforeVal" class="mono-val">+0.000, +0.000</span>
+                <div class="step-line"></div>
+                <div class="step-pill" data-step="2">
+                  <span class="step-num">2</span>
+                  <span data-i18n="calibration.step2">Stick Range</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step-pill" data-step="3">
+                  <span class="step-num">3</span>
+                  <span data-i18n="calibration.step3">Triggers (L2/R2)</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step-pill" data-step="4">
+                  <span class="step-num">4</span>
+                  <span data-i18n="calibration.step4">Apply &amp; Save</span>
+                </div>
+              </div>
+
+              <!-- Step 1: Neutral Center -->
+              <div id="calStep1" class="cal-guided-stage">
+                <h3 class="wizard-title" data-i18n="calibration.step1Title">Step 1: Neutral Center Position</h3>
+                <p class="wizard-desc" data-i18n="calibration.step1Desc">
+                  Place the controller on a flat surface and DO NOT touch the analog sticks or triggers while we sample the resting neutral position.
+                </p>
+                <div class="cal-live-readout">
+                  <div><span data-i18n="sticks.leftStick">Left Stick</span><strong id="calStep1Left" class="mono-val">+0.000, +0.000</strong></div>
+                  <div><span data-i18n="sticks.rightStick">Right Stick</span><strong id="calStep1Right" class="mono-val">+0.000, +0.000</strong></div>
+                </div>
+                <div class="cal-sampling-box">
+                  <div class="trigger-label-row">
+                    <span id="calCenterStatusLabel" data-i18n="calibration.samplingCenter">Sampling resting center...</span>
+                    <span id="calCenterPct" class="mono-val">0%</span>
                   </div>
-                  <div class="compare-box">
-                    <span class="compare-label" data-i18n="calibration.afterCal">After (Calibrated)</span>
-                    <canvas id="canvasCalAfter" width="200" height="200"></canvas>
-                    <span id="calAfterVal" class="mono-val">+0.000, +0.000</span>
+                  <div class="progress-track">
+                    <div id="calCenterProgressFill" class="progress-fill"></div>
                   </div>
                 </div>
+                <div class="wizard-actions">
+                  <button id="btnResampleCenter" class="btn btn-outline btn-pill-shape" type="button" data-i18n="calibration.resampleCenter">Re-Sample Center</button>
+                  <button id="btnNextToStep2" class="btn btn-primary btn-pill-shape" type="button" disabled data-i18n="calibration.nextStep">Next Step →</button>
+                </div>
+              </div>
+
+              <!-- Step 2: Stick Range (3-5 full circles) -->
+              <div id="calStep2" class="cal-guided-stage hidden">
+                <h3 class="wizard-title" data-i18n="calibration.step2Title">Step 2: Left &amp; Right Stick Full Range</h3>
+                <p class="wizard-desc" data-i18n="calibration.step2Desc">
+                  Slowly rotate both analog sticks in 3–5 full outer circles along the physical rim to map maximum bounds and circularity.
+                </p>
+                <div class="sticks-dual-grid">
+                  <div class="stick-panel">
+                    <div class="stick-panel-head">
+                      <span class="stick-name" data-i18n="sticks.leftStick">Left Stick (LS)</span>
+                      <span id="calLeftCoverage" class="status-chip chip-neutral mono-val">0%</span>
+                    </div>
+                    <div class="canvas-square-wrap">
+                      <canvas id="canvasCalRangeL" width="220" height="220"></canvas>
+                    </div>
+                    <div class="cal-bounds-mini mono-val" id="calStep2Left">[-1.00..+1.00]</div>
+                  </div>
+                  <div class="stick-panel">
+                    <div class="stick-panel-head">
+                      <span class="stick-name" data-i18n="sticks.rightStick">Right Stick (RS)</span>
+                      <span id="calRightCoverage" class="status-chip chip-neutral mono-val">0%</span>
+                    </div>
+                    <div class="canvas-square-wrap">
+                      <canvas id="canvasCalRangeR" width="220" height="220"></canvas>
+                    </div>
+                    <div class="cal-bounds-mini mono-val" id="calStep2Right">[-1.00..+1.00]</div>
+                  </div>
+                </div>
+                <div class="wizard-actions">
+                  <button id="btnBackToStep1" class="btn btn-ghost btn-pill-shape" type="button" data-i18n="calibration.prevStep">← Back</button>
+                  <button id="btnNextToStep3" class="btn btn-primary btn-pill-shape" type="button" data-i18n="calibration.nextToTriggers">Next: Triggers →</button>
+                </div>
+              </div>
+
+              <!-- Step 3: Triggers L2 / R2 -->
+              <div id="calStep3" class="cal-guided-stage hidden">
+                <h3 class="wizard-title" data-i18n="calibration.step3Title">Step 3: Triggers Calibration (L2 / R2)</h3>
+                <p class="wizard-desc" data-i18n="calibration.step3Desc">
+                  Press both L2 and R2 triggers all the way down smoothly and release them to calibrate full 0–100% travel.
+                </p>
+                <div class="triggers-bars">
+                  <div class="trigger-row">
+                    <div class="trigger-label-row">
+                      <span data-i18n="triggers.left">L2 / LT Trigger</span>
+                      <span id="calL2Peak" class="mono-val">0.0% (Peak: 0%)</span>
+                    </div>
+                    <div class="progress-track">
+                      <div id="calL2Bar" class="progress-fill"></div>
+                    </div>
+                  </div>
+                  <div class="trigger-row">
+                    <div class="trigger-label-row">
+                      <span data-i18n="triggers.right">R2 / RT Trigger</span>
+                      <span id="calR2Peak" class="mono-val">0.0% (Peak: 0%)</span>
+                    </div>
+                    <div class="progress-track">
+                      <div id="calR2Bar" class="progress-fill"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <label for="calInnerDeadzone" data-i18n="calibration.innerDz">Inner Deadzone</label>
+                    <span id="calInnerDzVal" class="mono-val">0.05</span>
+                  </div>
+                  <input id="calInnerDeadzone" type="range" min="0" max="0.25" step="0.01" value="0.05" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <label for="calOuterThreshold" data-i18n="calibration.outerThreshold">Outer Saturation Cap</label>
+                    <span id="calOuterThresholdVal" class="mono-val">0.98</span>
+                  </div>
+                  <input id="calOuterThreshold" type="range" min="0.80" max="1.00" step="0.01" value="0.98" />
+                </div>
+                <div class="wizard-actions">
+                  <button id="btnBackToStep2" class="btn btn-ghost btn-pill-shape" type="button" data-i18n="calibration.prevStep">← Back</button>
+                  <button id="btnCompleteCalibration" class="btn btn-primary btn-pill-shape" type="button" data-i18n="calibration.applySaveBtn">Apply &amp; Save Calibration</button>
+                </div>
+              </div>
+
+              <!-- Step 4: Calibration Complete Summary -->
+              <div id="calStep4" class="cal-guided-stage hidden">
+                <div class="cal-complete-banner">
+                  <div class="cal-complete-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <circle cx="12" cy="12" r="9.5" />
+                      <path d="M8.5 12.2l2.4 2.4 4.8-5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="wizard-title" data-i18n="calibration.completeTitle">Calibration Complete!</h3>
+                    <p class="wizard-desc" data-i18n="calibration.completeDesc">
+                      Your calibrated stick center, outer range, deadzone, and trigger bounds have been saved locally.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="cal-summary-metrics">
+                  <div class="meta-cell">
+                    <span class="meta-label" data-i18n="calibration.driftImprovement">Resting Drift Improvement</span>
+                    <span id="calDriftSummary" class="meta-value mono-val">—</span>
+                  </div>
+                  <div class="meta-cell">
+                    <span class="meta-label" data-i18n="calibration.triggerRange">Calibrated Trigger Range</span>
+                    <span id="calTriggerSummary" class="meta-value mono-val">0% → 100%</span>
+                  </div>
+                </div>
+
+                <div class="wizard-right">
+                  <div class="compare-header">
+                    <span class="compare-title" data-i18n="calibration.compareTitle">Before vs. After Calibration</span>
+                  </div>
+                  <div class="compare-canvases">
+                    <div class="compare-box">
+                      <span class="compare-label" data-i18n="calibration.beforeRaw">Before (Raw)</span>
+                      <canvas id="canvasCalBefore" width="200" height="200"></canvas>
+                      <span id="calBeforeVal" class="mono-val">+0.000, +0.000</span>
+                    </div>
+                    <div class="compare-box">
+                      <span class="compare-label" data-i18n="calibration.afterCal">After (Calibrated)</span>
+                      <canvas id="canvasCalAfter" width="200" height="200"></canvas>
+                      <span id="calAfterVal" class="mono-val">+0.000, +0.000</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="wizard-actions">
+                  <button id="btnCalDone" class="btn btn-primary btn-pill-shape" type="button" data-i18n="calibration.doneBtn">Done</button>
+                  <button id="btnCalRestart" class="btn btn-outline btn-pill-shape" type="button" data-i18n="calibration.restartBtn">Calibrate Again</button>
+                  <button id="btnCalStep4HwWrite" class="btn btn-ghost btn-pill-shape hidden" type="button" data-i18n="calibration.hwWriteCenter">Write Center to Sony NVRAM</button>
+                </div>
+                <div id="calStep4Feedback" class="feedback-line"></div>
               </div>
             </div>
           </article>
@@ -967,6 +1081,29 @@
       </div>
     </div>
   </footer>
+
+  <!-- Calibration Safety Warning Modal (z-index: 9999) -->
+  <div id="calSafetyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="calSafetyTitle">
+    <div class="modal-card glass safety-modal-card">
+      <div class="bnb-header">
+        <div class="safety-icon-ring" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="safety-badge" data-i18n="calibration.safetyBadge">Calibration Safety Notice</div>
+        <h3 id="calSafetyTitle" class="modal-title" data-i18n="calibration.safetyTitle">Before You Begin</h3>
+        <p class="modal-desc" data-i18n="calibration.safetyWarning">
+          Warning: Do NOT unplug the USB cable, close this tab, or interrupt the process while calibration is running. Keep your controller steady on a flat surface.
+        </p>
+      </div>
+
+      <div class="safety-modal-actions">
+        <button id="btnConfirmCalSafety" class="btn btn-primary btn-pill-shape btn-glow" type="button" data-i18n="calibration.safetyContinue">I Understand, Continue</button>
+        <button id="btnCancelCalSafety" class="btn btn-ghost btn-pill-shape" type="button" data-i18n="calibration.cancelBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Crypto Donation Modal (z-index: 9999) -->
   <div id="donateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="donateModalTitle">

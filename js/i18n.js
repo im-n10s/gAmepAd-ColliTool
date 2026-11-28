@@ -46,7 +46,6 @@
         support: 'Support gAmepAd ColliTool (BNB)',
         langToggle: 'Switch Language (English / Arabic)',
         themeToggle: 'Switch Dark / Light Theme',
-        simPad: 'Preview interactive diagnostics without physical hardware',
         battery: 'Real-time WebHID Battery Telemetry',
         deadzone: 'Preview inner deadzone radius on stick plots',
         xProfile: 'X (@n10s_exe)',
@@ -58,9 +57,6 @@
         printSummary: 'Print Summary',
         connectWebHID: 'Connect Controller (WebHID)',
         disconnectWebHID: 'Disconnect WebHID',
-        tryDemo: 'Try Virtual Demo',
-        simStart: 'Virtual Demo Pad',
-        simStop: 'Exit Virtual Demo',
         reset: 'Reset',
       },
       connection: {
@@ -68,7 +64,6 @@
         connected: 'Controller Connected',
         hidConnected: 'WebHID + Gamepad Active',
         hidOnly: 'WebHID Connected (Press button for Gamepad API)',
-        simulated: 'Virtual Demo Active',
         promptTitle: 'Connect or Press Any Button',
         promptSub:
           'Plug in via USB or pair via Bluetooth, then press any button for Gamepad API detection or click WebHID for deep hardware diagnostics.',
@@ -79,7 +74,6 @@
         apiGamepad: 'Gamepad API',
         apiWebHID: 'WebHID Deep Mode',
         apiDual: 'Gamepad API + WebHID',
-        apiSim: 'Simulated Telemetry',
         noticeSupported:
           'WebHID & Gamepad API supported. For Sony firmware/serial extraction and hardware NVRAM calibration, Wired USB is recommended in Chrome or Edge.',
         noticeNoWebHID:
@@ -248,36 +242,52 @@
       calibration: {
         sectionTitle: 'Controller Calibration Wizard',
         sectionDesc:
-          'Universal software calibration profiles plus experimental WebHID hardware hooks for DualSense / DualShock 4',
-        tabSoftware: 'Software Calibration (Universal)',
+          'Guided 4-step software calibration plus experimental WebHID hardware hooks for DualSense / DualShock 4',
+        tabSoftware: 'Guided Calibration (Universal)',
         tabHardware: 'Hardware Mode (WebHID Sony)',
-        step1: 'Center & Rest',
-        step2: 'Outer Bounds',
-        step3: 'Deadzone & Compare',
-        step1Title: 'Step 1: Calibrate Stick Center',
+        introTitle: 'Guided 4-Step Controller Calibration',
+        introDesc:
+          'Follow four guided steps to zero resting stick drift, map full 360° analog stick bounds, calibrate L2/R2 trigger travel, and save your precision profile.',
+        startBtn: 'Start Calibration',
+        cancelBtn: 'Cancel',
+        stepOf: 'Step {step} of 4',
+        safetyBadge: 'Calibration Safety Notice',
+        safetyTitle: 'Before You Begin',
+        safetyWarning:
+          'Warning: Do NOT unplug the USB cable, close this tab, or interrupt the process while calibration is running. Keep your controller steady on a flat surface.',
+        safetyContinue: 'I Understand, Continue',
+        step1: 'Neutral Center',
+        step2: 'Stick Range',
+        step3: 'Triggers (L2/R2)',
+        step4: 'Apply & Save',
+        step1Title: 'Step 1: Neutral Center Position',
         step1Desc:
-          'Release both analog sticks completely so they rest naturally without touching them, then capture the resting offset.',
-        captureCenter: 'Capture Center Offset',
-        centerCaptured: 'Center offset captured and applied!',
+          'Place the controller on a flat surface and DO NOT touch the analog sticks or triggers while we sample the resting neutral position.',
+        samplingCenter: 'Sampling resting center...',
+        centerCaptured: 'Neutral center sampled and locked!',
+        resampleCenter: 'Re-Sample Center',
         nextStep: 'Next Step →',
         prevStep: '← Back',
-        step2Title: 'Step 2: Calibrate Outer Range',
+        step2Title: 'Step 2: Left & Right Stick Full Range',
         step2Desc:
-          'Click Start Sampling, then slowly rotate both sticks 3 full times along their outer physical edges.',
-        leftBounds: 'Left Min/Max',
-        rightBounds: 'Right Min/Max',
-        startSampling: 'Start Range Sampling',
-        finishSampling: 'Finish & Apply',
-        rangeApplied: 'Outer range limits normalized!',
-        step3Title: 'Step 3: Deadzone & Profile Storage',
+          'Slowly rotate both analog sticks in 3–5 full outer circles along the physical rim to map maximum bounds and circularity.',
+        nextToTriggers: 'Next: Triggers →',
+        step3Title: 'Step 3: Triggers Calibration (L2 / R2)',
         step3Desc:
-          'Fine-tune inner deadzone and outer threshold, inspect Before vs. After tracking, and save the profile locally.',
+          'Press both L2 and R2 triggers all the way down smoothly and release them to calibrate full 0–100% travel.',
+        applySaveBtn: 'Apply & Save Calibration',
         innerDz: 'Inner Deadzone',
         outerThreshold: 'Outer Saturation Cap',
-        saveProfile: 'Save Profile',
         resetProfile: 'Reset Default',
-        profileSaved: 'Calibration profile saved to localStorage.',
         profileReset: 'Calibration profile reset to factory defaults.',
+        completeTitle: 'Calibration Complete!',
+        completeDesc:
+          'Your calibrated stick center, outer range, deadzone, and trigger bounds have been saved locally.',
+        driftImprovement: 'Resting Drift Improvement',
+        triggerRange: 'Calibrated Trigger Range',
+        doneBtn: 'Done',
+        restartBtn: 'Calibrate Again',
+        hwWriteCenter: 'Write Center to Sony NVRAM',
         compareTitle: 'Before vs. After Calibration',
         noProfile: 'Default',
         activeProfile: 'Calibrated',
@@ -353,7 +363,6 @@
         support: 'دعم gAmepAd ColliTool (BNB)',
         langToggle: 'تبديل اللغة (العربية / الإنجليزية)',
         themeToggle: 'تبديل المظهر الفاتح / الداكن',
-        simPad: 'معاينة الاختبارات التفاعلية بدون ذراع تحكم فعلية',
         battery: 'قراءة حالة البطارية لحظياً عبر WebHID',
         deadzone: 'معاينة نطاق السكون الداخلي على المخططات',
         xProfile: 'حساب X (@n10s_exe)',
@@ -365,9 +374,6 @@
         printSummary: 'طباعة التقرير',
         connectWebHID: 'ربط الذراع (WebHID)',
         disconnectWebHID: 'فصل WebHID',
-        tryDemo: 'تجربة الوضع الافتراضي',
-        simStart: 'ذراع افتراضية للتجربة',
-        simStop: 'إنهاء الوضع الافتراضي',
         reset: 'إعادة تعيين',
       },
       connection: {
@@ -375,7 +381,6 @@
         connected: 'تم توصيل ذراع التحكم',
         hidConnected: 'WebHID + Gamepad نشط',
         hidOnly: 'متصل عبر WebHID (اضغط أي زر لتفعيل Gamepad API)',
-        simulated: 'الوضع الافتراضي نشط',
         promptTitle: 'وصّل الذراع أو اضغط أي زر',
         promptSub:
           'وصّل الذراع عبر كابل USB أو البلوتوث، ثم اضغط أي زر للكشف التلقائي، أو اضغط ربط WebHID لفحص العتاد والبطارية والأصالة.',
@@ -386,7 +391,6 @@
         apiGamepad: 'واجهة Gamepad API',
         apiWebHID: 'وضع WebHID العميق',
         apiDual: 'Gamepad API + WebHID',
-        apiSim: 'بيانات محاكاة',
         noticeSupported:
           'المتصفح يدعم WebHID و Gamepad API. لاستخراج الرقم التسلسلي والبرنامج الثابت ومعايرة الذاكرة الداخلية لأذرع Sony يُنصح بالتوصيل عبر USB في Chrome أو Edge.',
         noticeNoWebHID:
@@ -555,36 +559,52 @@
       calibration: {
         sectionTitle: 'معالج معايرة ذراع التحكم',
         sectionDesc:
-          'معايرة برمجية شاملة لجميع الأذرع بالإضافة إلى أوامر WebHID تجريبية لأذرع DualSense و DualShock 4',
-        tabSoftware: 'المعايرة البرمجية (شاملة)',
+          'معايرة موجهة من 4 خطوات لجميع الأذرع بالإضافة إلى أوامر WebHID تجريبية لأذرع DualSense و DualShock 4',
+        tabSoftware: 'المعايرة الموجهة (شاملة)',
         tabHardware: 'معايرة العتاد (Sony WebHID)',
+        introTitle: 'معايرة ذراع التحكم الموجهة من 4 خطوات',
+        introDesc:
+          'اتبع 4 خطوات موجهة لتصفير انحراف المركز، ورسم المدى الدائري الكامل 360° للعصي، ومعايرة زنادات L2/R2، وحفظ ملف الدقة الخاص بك.',
+        startBtn: 'ابدأ المعايرة',
+        cancelBtn: 'إلغاء',
+        stepOf: 'الخطوة {step} من 4',
+        safetyBadge: 'تنبيه أمان المعايرة',
+        safetyTitle: 'قبل أن تبدأ',
+        safetyWarning:
+          'تحذير مهم: لا تقم بفصل كابل الـ USB أو إغلاق الصفحة أو التوقف في منتصف العملية أثناء المعايرة. أبقِ يد التحكم ثابتة.',
+        safetyContinue: 'أفهم ذلك، ابدأ الآن',
         step1: 'ضبط المركز',
-        step2: 'المدى الخارجي',
-        step3: 'منطقة السكون والمقارنة',
-        step1Title: 'الخطوة 1: معايرة نقطة المركز',
+        step2: 'مدى العصي',
+        step3: 'الزنادات (L2/R2)',
+        step4: 'تطبيق وحفظ',
+        step1Title: 'الخطوة 1: وضع السكون والمركز المحايد',
         step1Desc:
-          'اترك العصا اليسرى واليمنى في وضع السكون التام دون لمسهما، ثم اضغط لالتقاط إزاحة المركز.',
-        captureCenter: 'التقاط إزاحة المركز',
-        centerCaptured: 'تم التقاط وتطبيق إزاحة المركز!',
+          'ضع ذراع التحكم على سطح مستوٍ ولا تلمس العصي أو الزنادات أثناء التقاط نقطة المركز المحايدة.',
+        samplingCenter: 'جاري قياس نقطة المركز...',
+        centerCaptured: 'تم التقاط وتثبيت نقطة المركز بنجاح!',
+        resampleCenter: 'إعادة قياس المركز',
         nextStep: 'الخطوة التالية ←',
         prevStep: '→ السابق',
-        step2Title: 'الخطوة 2: معايرة المدى الخارجي',
+        step2Title: 'الخطوة 2: المدى الكامل للعصا اليسرى واليمنى',
         step2Desc:
-          'اضغط بدء القياس، ثم أدر كلتا العصيين 3 دورات كاملة ببطء بمحاذاة الحافة الدائرية القصوى.',
-        leftBounds: 'حدود اليسرى',
-        rightBounds: 'حدود اليمنى',
-        startSampling: 'بدء قياس المدى',
-        finishSampling: 'إنهاء وتطبيق',
-        rangeApplied: 'تمت معايرة حدود المدى الخارجي!',
-        step3Title: 'الخطوة 3: منطقة السكون وحفظ الملف',
+          'أدر كلتا العصيين ببطء من 3 إلى 5 دورات كاملة بمحاذاة الحافة الدائرية الخارجية لرسم المدى الأقصى والدائرية.',
+        nextToTriggers: 'التالي: الزنادات ←',
+        step3Title: 'الخطوة 3: معايرة الزنادات (L2 / R2)',
         step3Desc:
-          'اضبط نطاق السكون الداخلي وحد التشبع الخارجي، وراقب المقارنة قبل وبعد المعايرة، ثم احفظ الملف محلياً.',
+          'اضغط زنادَي L2 و R2 للأسفل بالكامل بسلاسة ثم أفلتهم لمعايرة مدى الحركة من 0 إلى 100%.',
+        applySaveBtn: 'تطبيق وحفظ المعايرة',
         innerDz: 'نطاق السكون الداخلي',
         outerThreshold: 'سقف التشبع الخارجي',
-        saveProfile: 'حفظ ملف المعايرة',
         resetProfile: 'استعادة الافتراضي',
-        profileSaved: 'تم حفظ ملف المعايرة في المتصفح (localStorage).',
         profileReset: 'تمت إعادة ضبط ملف المعايرة إلى الإعدادات الافتراضية.',
+        completeTitle: 'تمت المعايرة بنجاح!',
+        completeDesc:
+          'تم حفظ نقطة المركز ومدى العصي ونطاق السكون وحدود الزنادات محلياً في متصفحك.',
+        driftImprovement: 'تحسّن انحراف السكون',
+        triggerRange: 'مدى الزناد المُعايَر',
+        doneBtn: 'تم',
+        restartBtn: 'إعادة المعايرة',
+        hwWriteCenter: 'حفظ المركز في ذاكرة Sony NVRAM',
         compareTitle: 'مقارنة قبل وبعد المعايرة',
         noProfile: 'افتراضي',
         activeProfile: 'مُعايَر',
@@ -702,9 +722,10 @@
         }
       });
 
-      document.querySelectorAll('.lang-badge').forEach((badge) => {
-        badge.classList.toggle('active', badge.dataset.lang === this.lang);
-      });
+      const cornerBadge = document.getElementById('langCornerBadge');
+      if (cornerBadge) {
+        cornerBadge.textContent = this.lang.toUpperCase();
+      }
     }
   }
 

@@ -358,39 +358,78 @@ a svg {
   box-shadow: 0 8px 22px rgba(243, 186, 47, 0.3);
 }
 
-/* Language Toggle Pill */
-.btn-pill.lang-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  height: 40px;
-  padding: 0 0.95rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-strong);
-  background: var(--bg-surface);
-  color: var(--text-muted);
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 0.78rem;
-  cursor: pointer;
-  transition: transform 0.22s var(--ease-luxury), border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+/* Animated Globe Language Switcher */
+.lang-toggle-btn {
+  position: relative;
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  overflow: visible;
 }
 
-.btn-pill.lang-toggle:hover {
+.lang-toggle-btn:hover {
   border-color: var(--sky-primary);
-  box-shadow: 0 6px 20px -6px var(--accent-glow);
+  box-shadow: 0 6px 22px -4px var(--accent-glow);
+  transform: translateY(-1px);
 }
 
-.btn-pill.lang-toggle:active {
-  transform: scale(0.94);
+.lang-toggle-btn:active {
+  transform: scale(0.9);
 }
 
-.lang-badge.active {
+.lang-toggle-btn .globe-icon {
+  width: 20px;
+  height: 20px;
   color: var(--accent-strong);
+  transition: transform 0.3s var(--ease-luxury);
 }
 
-.lang-divider {
-  opacity: 0.4;
+.lang-corner-badge {
+  position: absolute;
+  bottom: -4px;
+  inset-inline-end: -5px;
+  min-width: 21px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--sky-primary), var(--sky-secondary));
+  color: var(--btn-primary-text);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 800;
+  line-height: 13px;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 3px 10px -2px rgba(120, 198, 255, 0.7);
+}
+
+.globe-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(120, 198, 255, 0.6), transparent 72%);
+  transform: scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lang-toggle-btn.is-spinning {
+  box-shadow: 0 0 26px rgba(120, 198, 255, 0.65);
+  border-color: var(--sky-primary);
+}
+
+.lang-toggle-btn.is-spinning .globe-icon {
+  animation: globe-orbit 0.62s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lang-toggle-btn.is-spinning .globe-ripple {
+  animation: theme-ripple-burst 0.58s ease-out;
+}
+
+@keyframes globe-orbit {
+  0% { transform: rotate(0deg) scale(1); }
+  45% { transform: rotate(185deg) scale(1.18); }
+  100% { transform: rotate(360deg) scale(1); }
 }
 
 /* ==========================================================================
@@ -2663,6 +2702,189 @@ input[type="range"] {
   line-height: 1.6;
   color: var(--text-secondary);
   font-weight: 500;
+}
+
+/* ==========================================================================
+   Guided Calibration Wizard & Safety Warning Modal
+   ========================================================================== */
+.cal-intro-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.25rem;
+  padding: 1.25rem 0.5rem;
+}
+
+.cal-intro-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: 600px;
+}
+
+.cal-intro-title {
+  margin: 0;
+  font-size: 1.28rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.cal-intro-desc {
+  margin: 0;
+  font-size: 0.87rem;
+  color: var(--text-secondary);
+}
+
+.cal-overview-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.cal-mini-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.cal-intro-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.cal-active-wizard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  animation: view-enter 0.3s var(--ease-luxury);
+}
+
+.cal-progress-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cal-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cal-progress-track {
+  height: 8px;
+}
+
+.cal-guided-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  animation: view-enter 0.28s var(--ease-luxury);
+}
+
+.cal-sampling-box {
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.cal-bounds-mini {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.cal-complete-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(120, 198, 255, 0.1));
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.cal-complete-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--success-bg);
+  color: var(--success);
+  flex-shrink: 0;
+}
+
+.cal-complete-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.cal-complete-banner .wizard-desc {
+  margin-bottom: 0;
+}
+
+.cal-summary-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.safety-modal-card {
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.safety-icon-ring {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--warning-bg);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: var(--warning);
+  box-shadow: 0 12px 26px -6px rgba(245, 158, 11, 0.3);
+}
+
+.safety-icon-ring svg {
+  width: 30px;
+  height: 30px;
+}
+
+.safety-badge {
+  font-size: 0.73rem;
+  font-weight: 800;
+  padding: 0.24rem 0.74rem;
+  border-radius: var(--radius-pill);
+  background: var(--warning-bg);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+[data-theme="dark"] .safety-badge {
+  color: #fbbf24;
+}
+
+.safety-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
 }
 
 /* ==========================================================================

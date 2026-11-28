@@ -1,5 +1,5 @@
 /**
- * gamepadManager.js — Controller Identification Database, Web Gamepad API & Virtual Demo Pad
+ * gamepadManager.js — Controller Identification Database & Web Gamepad API
  * Plain classic script attached to window.PadPulse
  */
 ((PadPulse) => {
@@ -124,8 +124,6 @@
   class GamepadManager {
     constructor() {
       this.activeIndex = null;
-      this.simActive = false;
-      this.simStartTime = 0;
       this.onChange = null;
       this.onDisconnect = null;
     }
@@ -152,7 +150,6 @@
 
     clearActiveSession() {
       this.activeIndex = null;
-      this.simActive = false;
     }
 
     getConnectedList() {
@@ -167,12 +164,6 @@
 
     setActiveIndex(idx) {
       this.activeIndex = Number(idx);
-    }
-
-    setSimulation(enabled) {
-      this.simActive = Boolean(enabled);
-      this.simStartTime = performance.now();
-      this.onChange?.(this.getConnectedList());
     }
 
     getActiveGamepad() {
@@ -213,41 +204,7 @@
         };
       }
 
-      if (this.simActive) {
-        return this.generateSimulatedState();
-      }
-
       return null;
-    }
-
-    generateSimulatedState() {
-      const t = (performance.now() - this.simStartTime) / 1000;
-      const lx = Math.cos(t * 2.1) * 0.92;
-      const ly = Math.sin(t * 2.1) * 0.92;
-      const rx = Math.cos(t * 1.4 + 0.8) * 0.65;
-      const ry = Math.sin(t * 1.4 + 0.8) * 0.65;
-      const l2 = (Math.sin(t * 2.4) + 1) / 2;
-      const r2 = (Math.cos(t * 2.4) + 1) / 2;
-
-      const activeBtn = Math.floor(t * 2.5) % 16;
-      const buttons = Array.from({ length: 18 }, (_, i) => {
-        if (i === 6) return { pressed: l2 > 0.15, value: l2 };
-        if (i === 7) return { pressed: r2 > 0.15, value: r2 };
-        return { pressed: i === activeBtn, value: i === activeBtn ? 1 : 0 };
-      });
-
-      return {
-        source: 'simulation',
-        timestamp: performance.now(),
-        pad: {
-          id: 'Virtual DualSense Simulator (Vendor: 054c Product: 0ce6)',
-          index: 0,
-          mapping: 'standard',
-        },
-        axes: { lx, ly, rx, ry },
-        triggers: { l2, r2 },
-        buttons,
-      };
     }
 
     async playRumble(strongMagnitude, weakMagnitude, durationMs = 450) {

@@ -2909,6 +2909,17 @@ input[type="range"] {
   gap: 0.6rem;
 }
 
+/* Advertisement Slot */
+.ad-slot-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0.25rem auto;
+  overflow: hidden;
+}
+
 /* ==========================================================================
    Responsive Breakpoints & Print Styles
    ========================================================================== */
@@ -2961,6 +2972,7 @@ input[type="range"] {
   .wizard-actions,
   .site-footer,
   .modal-backdrop,
+  .ad-slot-wrapper,
   #btnResetCircularity,
   #btnResetPolling,
   #btnClearLog {

@@ -58,7 +58,12 @@
       this.rainbowTimer = null;
 
       this.calStep = 1;
+      this.activeDashTab = 'info';
       this.lastRawAxes = { lx: 0, ly: 0, rx: 0, ry: 0 };
+      this.lastTriggers = { l2: 0, r2: 0 };
+      this.micStream = null;
+      this.micContext = null;
+      this.micRaf = null;
 
       this.initTheme();
       this.initI18n();
@@ -96,6 +101,10 @@
         this.refreshDeviceContext();
         this.updateCapabilityNotice();
         this.updateHardwareCalStatus();
+        if (this.activeDashTab === 'fix') {
+          this.runDiagnosticScan();
+        }
+        requestAnimationFrame(() => this.positionTabGlider());
       });
     }
 
@@ -131,6 +140,8 @@
         await this.webhid.disconnect(false);
         this.gamepad.clearActiveSession();
         this.stopRainbow();
+        this.stopMicTest();
+        this.switchDashboardTab('info');
 
         this.leftCirc.reset();
         this.rightCirc.reset();
@@ -382,6 +393,29 @@
 
       document.getElementById('btnCopyBnb')?.addEventListener('click', () => this.copyBnbAddress());
 
+      // Dashboard 4-Tab Navigation
+      document.querySelectorAll('.dash-tab').forEach((tabBtn) => {
+        tabBtn.addEventListener('click', () => {
+          const target = tabBtn.getAttribute('data-dash-tab');
+          if (target) this.switchDashboardTab(target);
+        });
+      });
+      window.addEventListener('resize', () => this.positionTabGlider());
+
+      // Audio / Mic & Speaker Test
+      document.getElementById('btnToneLeft')?.addEventListener('click', () => this.playSpeakerTone('left'));
+      document.getElementById('btnToneRight')?.addEventListener('click', () => this.playSpeakerTone('right'));
+      document.getElementById('btnToneStereo')?.addEventListener('click', () => this.playSpeakerTone('stereo'));
+      document.getElementById('btnStartMicTest')?.addEventListener('click', () => this.startMicTest());
+      document.getElementById('btnStopMicTest')?.addEventListener('click', () => this.stopMicTest());
+
+      // Diagnostics & Fix Actions
+      document.getElementById('btnRunDiagScan')?.addEventListener('click', () => this.runDiagnosticScan());
+      document.getElementById('btnFixAutoZero')?.addEventListener('click', () => this.applyFixAutoZero());
+      document.getElementById('btnFixResetProfiles')?.addEventListener('click', () => this.applyFixResetProfiles());
+      document.getElementById('btnFixResync')?.addEventListener('click', () => this.applyFixResync());
+      document.getElementById('btnFixStopRumbleLed')?.addEventListener('click', () => this.applyFixStopRumbleLed());
+
       // FAQ Accordion toggles
       document.querySelectorAll('.faq-trigger').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -581,6 +615,10 @@
 
       this.updateHardwareCalStatus();
       this.updateCapabilityNotice(identity?.brand === 'xbox' ? 'xboxNote' : null);
+      if (this.activeDashTab === 'fix') {
+        this.runDiagnosticScan();
+      }
+      requestAnimationFrame(() => this.positionTabGlider());
     }
 
     updateCapabilityNotice(overrideMode = null) {
@@ -609,6 +647,7 @@
 
         if (state) {
           this.lastRawAxes = { ...state.axes };
+          this.lastTriggers = { ...state.triggers };
 
           if (!this.webhid.device) {
             const sig = `${state.axes.lx.toFixed(4)}|${state.axes.ly.toFixed(4)}|${state.axes.rx.toFixed(4)}|${state.axes.ry.toFixed(4)}|${state.triggers.l2.toFixed(3)}|${state.triggers.r2.toFixed(3)}`;
@@ -882,6 +921,313 @@
     setFeedback(id, msg) {
       const el = document.getElementById(id);
       if (el) el.textContent = msg;
+    }
+
+    /* ----------------------------------------------------------------------
+       Dashboard Tabs & Sliding Liquid Glass Pill
+       ---------------------------------------------------------------------- */
+    switchDashboardTab(tabName) {
+      const panelMap = {
+        info: 'tabPanelInfo',
+        calibration: 'tabPanelCalibration',
+        test: 'tabPanelTest',
+        fix: 'tabPanelFix',
+      };
+      if (!panelMap[tabName]) return;
+      this.activeDashTab = tabName;
+
+      document.querySelectorAll('.dash-tab').forEach((btn) => {
+        const isActive = btn.getAttribute('data-dash-tab') === tabName;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+      });
+
+      Object.entries(panelMap).forEach(([key, panelId]) => {
+        const panel = document.getElementById(panelId);
+        if (!panel) return;
+        const isMatch = key === tabName;
+        panel.classList.toggle('hidden', !isMatch);
+        panel.classList.toggle('active', isMatch);
+      });
+
+      if (tabName === 'fix') {
+        this.runDiagnosticScan();
+      }
+      requestAnimationFrame(() => this.positionTabGlider());
+    }
+
+    positionTabGlider() {
+      const bar = document.getElementById('dashboardTabBar');
+      const glider = document.getElementById('tabGlider');
+      const activeBtn = bar?.querySelector('.dash-tab.active');
+      if (!bar || !glider || !activeBtn || activeBtn.offsetWidth === 0) return;
+
+      glider.style.width = `${activeBtn.offsetWidth}px`;
+      glider.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+    }
+
+    /* ----------------------------------------------------------------------
+       Audio / Mic & Speaker Test
+       ---------------------------------------------------------------------- */
+    playSpeakerTone(channel = 'stereo') {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const msgEl = document.getElementById('audioStatusMsg');
+      if (!AudioCtx) {
+        if (msgEl) msgEl.textContent = PadPulse.i18n.t('audio.micUnsupported');
+        return;
+      }
+
+      try {
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+        const panVal = channel === 'left' ? -1 : channel === 'right' ? 1 : 0;
+        const panner = typeof ctx.createStereoPanner === 'function' ? ctx.createStereoPanner() : null;
+        if (panner) {
+          panner.pan.setValueAtTime(panVal, now);
+          gain.connect(panner);
+          panner.connect(ctx.destination);
+        } else {
+          gain.connect(ctx.destination);
+        }
+
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(587.33, now + 0.16);
+        osc.connect(gain);
+        osc.start(now);
+        osc.stop(now + 0.46);
+        osc.onended = () => ctx.close().catch(() => {});
+
+        if (msgEl) {
+          msgEl.textContent = PadPulse.i18n.t('audio.tonePlayed').replace('{channel}', channel.toUpperCase());
+        }
+      } catch {
+        // Ignore blocked autoplay
+      }
+    }
+
+    async startMicTest() {
+      const badge = document.getElementById('audioMicBadge');
+      const msgEl = document.getElementById('audioStatusMsg');
+      const btnStart = document.getElementById('btnStartMicTest');
+      const btnStop = document.getElementById('btnStopMicTest');
+
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+        if (msgEl) msgEl.textContent = PadPulse.i18n.t('audio.micUnsupported');
+        return;
+      }
+
+      try {
+        this.stopMicTest();
+        this.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.micContext = new AudioCtx();
+        const src = this.micContext.createMediaStreamSource(this.micStream);
+        const analyser = this.micContext.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        btnStart?.classList.add('hidden');
+        btnStop?.classList.remove('hidden');
+        if (badge) {
+          badge.className = 'status-chip chip-good';
+          badge.textContent = PadPulse.i18n.t('audio.micActive');
+        }
+        if (msgEl) msgEl.textContent = '';
+
+        const updateLevel = () => {
+          if (!this.micStream) return;
+          analyser.getByteTimeDomainData(data);
+          let peak = 0;
+          for (let i = 0; i < data.length; i++) {
+            const dev = Math.abs(data[i] - 128) / 128;
+            if (dev > peak) peak = dev;
+          }
+          const pct = Math.min(100, Math.round(peak * 180));
+          const valEl = document.getElementById('micLevelVal');
+          const fillEl = document.getElementById('micLevelFill');
+          if (valEl) valEl.textContent = `${pct}%`;
+          if (fillEl) fillEl.style.width = `${pct}%`;
+          this.micRaf = requestAnimationFrame(updateLevel);
+        };
+        this.micRaf = requestAnimationFrame(updateLevel);
+      } catch {
+        if (badge) {
+          badge.className = 'status-chip chip-bad';
+          badge.textContent = PadPulse.i18n.t('audio.micBlocked');
+        }
+        if (msgEl) msgEl.textContent = PadPulse.i18n.t('audio.micPermissionDenied');
+      }
+    }
+
+    stopMicTest() {
+      if (this.micRaf) {
+        cancelAnimationFrame(this.micRaf);
+        this.micRaf = null;
+      }
+      if (this.micStream) {
+        this.micStream.getTracks().forEach((t) => t.stop());
+        this.micStream = null;
+      }
+      if (this.micContext) {
+        this.micContext.close().catch(() => {});
+        this.micContext = null;
+      }
+      document.getElementById('btnStartMicTest')?.classList.remove('hidden');
+      document.getElementById('btnStopMicTest')?.classList.add('hidden');
+      const valEl = document.getElementById('micLevelVal');
+      const fillEl = document.getElementById('micLevelFill');
+      if (valEl) valEl.textContent = '0%';
+      if (fillEl) fillEl.style.width = '0%';
+      const badge = document.getElementById('audioMicBadge');
+      if (badge) {
+        badge.className = 'status-chip chip-neutral';
+        badge.textContent = PadPulse.i18n.t('audio.micIdle');
+      }
+    }
+
+    /* ----------------------------------------------------------------------
+       Diagnostics & Software Repair View
+       ---------------------------------------------------------------------- */
+    runDiagnosticScan() {
+      const listEl = document.getElementById('fixIssuesList');
+      const healthBadge = document.getElementById('fixHealthBadge');
+      if (!listEl) return;
+
+      const calAxes = this.calibration.applyToAxes(this.lastRawAxes);
+      const lsRawDrift = Math.hypot(this.lastRawAxes.lx, this.lastRawAxes.ly) * 100;
+      const lsCalDrift = Math.hypot(calAxes.lx, calAxes.ly) * 100;
+      const rsRawDrift = Math.hypot(this.lastRawAxes.rx, this.lastRawAxes.ry) * 100;
+      const rsCalDrift = Math.hypot(calAxes.rx, calAxes.ry) * 100;
+
+      const trigLeak =
+        (this.lastTriggers.l2 > 0.02 && this.lastTriggers.l2 < 0.25) ||
+        (this.lastTriggers.r2 > 0.02 && this.lastTriggers.r2 < 0.25);
+
+      let pollWarn = false;
+      let pollDetail = '—';
+      if (this.pollingIntervals.length >= 6) {
+        const avg = this.pollingIntervals.reduce((a, b) => a + b, 0) / this.pollingIntervals.length;
+        const jitter = Math.sqrt(this.pollingIntervals.reduce((s, v) => s + (v - avg) ** 2, 0) / this.pollingIntervals.length);
+        pollWarn = jitter > 5.0;
+        pollDetail = `${Math.round(1000 / avg)} Hz (σ ${jitter.toFixed(2)} ms)`;
+      }
+
+      const hidVerified = Boolean(this.webhid.device && this.webhid.authenticity.status === 'verified');
+      const profile = this.calibration.currentProfile;
+      const calConflict = profile.innerDeadzone > 0.18 || profile.outerThreshold < 0.85;
+
+      const items = [
+        {
+          titleKey: 'fix.checkLeftDrift',
+          detail: `Raw: ${lsRawDrift.toFixed(1)}% → Cal: ${lsCalDrift.toFixed(1)}%`,
+          status: lsCalDrift >= 4.0 && lsRawDrift < 35 ? 'warn' : 'ok',
+        },
+        {
+          titleKey: 'fix.checkRightDrift',
+          detail: `Raw: ${rsRawDrift.toFixed(1)}% → Cal: ${rsCalDrift.toFixed(1)}%`,
+          status: rsCalDrift >= 4.0 && rsRawDrift < 35 ? 'warn' : 'ok',
+        },
+        {
+          titleKey: 'fix.checkTriggers',
+          detail: `L2: ${(this.lastTriggers.l2 * 100).toFixed(1)}% / R2: ${(this.lastTriggers.r2 * 100).toFixed(1)}%`,
+          status: trigLeak ? 'warn' : 'ok',
+        },
+        {
+          titleKey: 'fix.checkPolling',
+          detail: pollDetail,
+          status: pollWarn ? 'warn' : 'ok',
+        },
+        {
+          titleKey: 'fix.checkAuth',
+          detail: this.webhid.device ? `${this.webhid.authenticity.status.toUpperCase()} (${this.webhid.authenticity.score}/100)` : 'Gamepad API',
+          status: hidVerified ? 'ok' : this.webhid.authenticity.status === 'clone' ? 'warn' : 'info',
+        },
+        {
+          titleKey: 'fix.checkCalConflict',
+          detail: `DZ: ${Math.round(profile.innerDeadzone * 100)}% / Cap: ${Math.round(profile.outerThreshold * 100)}%`,
+          status: calConflict ? 'warn' : 'ok',
+        },
+      ];
+
+      const hasWarnings = items.some((it) => it.status === 'warn');
+      if (healthBadge) {
+        healthBadge.className = `status-chip ${hasWarnings ? 'chip-warn' : 'chip-good'}`;
+        healthBadge.textContent = PadPulse.i18n.t(hasWarnings ? 'fix.attention' : 'fix.healthy');
+      }
+
+      listEl.innerHTML = items
+        .map((it) => {
+          const badgeCls = it.status === 'ok' ? 'chip-good' : it.status === 'warn' ? 'chip-warn' : 'chip-neutral';
+          const labelKey = it.status === 'ok' ? 'fix.statusOk' : it.status === 'warn' ? 'fix.statusWarn' : 'fix.statusInfo';
+          return `<li class="fix-issue-item">
+            <div class="fix-issue-meta">
+              <strong>${PadPulse.i18n.t(it.titleKey)}</strong>
+              <span class="mono-val">${it.detail}</span>
+            </div>
+            <span class="status-chip ${badgeCls}">${PadPulse.i18n.t(labelKey)}</span>
+          </li>`;
+        })
+        .join('');
+    }
+
+    applyFixAutoZero() {
+      this.calibration.captureCenter(this.lastRawAxes);
+      const maxDrift = Math.max(
+        Math.hypot(this.lastRawAxes.lx, this.lastRawAxes.ly),
+        Math.hypot(this.lastRawAxes.rx, this.lastRawAxes.ry)
+      );
+      const smartDz = Math.max(0.05, Math.min(0.16, Number(((maxDrift < 0.35 ? maxDrift : 0.02) + 0.03).toFixed(2))));
+      this.calibration.setDeadzones(smartDz, this.calibration.currentProfile.outerThreshold);
+      this.calibration.saveCurrentProfile();
+      this.syncCalSlidersFromProfile();
+      this.runDiagnosticScan();
+      this.setFeedback('fixFeedbackMsg', PadPulse.i18n.t('fix.msgAutoZeroDone').replace('{dz}', String(Math.round(smartDz * 100))));
+    }
+
+    applyFixResetProfiles() {
+      this.calibration.profiles = {};
+      this.calibration.resetCurrentProfile();
+      PadPulse.safeSetStorage('padpulse_cal_profiles_v1', '{}');
+      this.syncCalSlidersFromProfile();
+      this.runDiagnosticScan();
+      this.setFeedback('fixFeedbackMsg', PadPulse.i18n.t('fix.msgResetDone'));
+    }
+
+    async applyFixResync() {
+      this.leftCirc.reset();
+      this.rightCirc.reset();
+      this.resetPollingStats();
+      this.historyEntries = [];
+      this.prevButtonStates.fill(false);
+      document.getElementById('buttonHistoryLog').innerHTML = '';
+      document.getElementById('historyCount').textContent = '0';
+      document.getElementById('leftCircErr').textContent = '—';
+      document.getElementById('rightCircErr').textContent = '—';
+      if (this.webhid.device?.opened) {
+        await this.webhid.inspectFeatureReports();
+        this.webhid.evaluateAuthenticity();
+        this.refreshDeviceContext();
+      }
+      this.runDiagnosticScan();
+      this.setFeedback('fixFeedbackMsg', PadPulse.i18n.t('fix.msgResyncDone'));
+    }
+
+    async applyFixStopRumbleLed() {
+      this.stopRainbow();
+      this.ledColor = { r: 120, g: 198, b: 255 };
+      const picker = document.getElementById('ledColorPicker');
+      if (picker) picker.value = '#78c6ff';
+      await this.stopRumbleAll();
+      this.runDiagnosticScan();
+      this.setFeedback('fixFeedbackMsg', PadPulse.i18n.t('fix.msgStopRumbleDone'));
     }
 
     exportJsonReport() {

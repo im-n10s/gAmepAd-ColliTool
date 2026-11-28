@@ -16,14 +16,15 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Ambient Background -->
+  <!-- Ambient Liquid Sky Mesh Background -->
   <div class="ambient-bg" aria-hidden="true">
     <div class="ambient-orb orb-1"></div>
     <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
     <div class="ambient-grid"></div>
   </div>
 
-  <!-- Floating Glass Top Navigation Bar -->
+  <!-- Floating Liquid Glass Top Navigation Bar -->
   <header class="topbar">
     <div class="topbar-inner glass">
       <div class="brand-lockup">
@@ -56,12 +57,12 @@
       </div>
 
       <div class="topbar-actions">
-        <!-- Multi-Controller Selector (hidden when idle) -->
+        <!-- Multi-Controller Selector -->
         <div id="padSelectorWrap" class="pad-selector-wrap hidden">
           <select id="padSelector" class="select-control" aria-label="Select Controller"></select>
         </div>
 
-        <!-- Export Report Buttons (hidden until a controller/demo is active) -->
+        <!-- Export Report Buttons (hidden until connected or demo active) -->
         <div id="exportGroup" class="export-group hidden">
           <button id="btnExportJson" class="btn btn-ghost btn-sm btn-pill-shape" type="button" data-i18n-title="tooltips.exportJson" title="Download full diagnostic telemetry as JSON">
             <svg class="btn-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -91,7 +92,7 @@
           <span class="lang-badge" data-lang="ar">AR</span>
         </button>
 
-        <!-- Theme Toggle with Smooth Spring + Morphing Sun/Moon SVG -->
+        <!-- Theme Toggle -->
         <button id="btnThemeToggle" class="theme-toggle" type="button" data-i18n-title="tooltips.themeToggle" title="Switch Dark / Light Theme" aria-label="Toggle Dark/Light Theme">
           <span class="theme-ripple" aria-hidden="true"></span>
           <svg class="theme-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -162,7 +163,7 @@
     </section>
 
     <!-- =====================================================================
-         ACTIVE DIAGNOSTICS DASHBOARD (Revealed when connected or in Demo)
+         ACTIVE TABBED DASHBOARD (Revealed when connected or in Demo)
          ===================================================================== -->
     <div id="dashboardView" class="dashboard-view hidden">
       <!-- Connection & Identity Header Card -->
@@ -214,463 +215,638 @@
         </div>
       </section>
 
-      <!-- Primary Dashboard Grid: Interactive SVG Visualizer + Hardware & Authenticity -->
-      <section class="grid-2-col">
-        <!-- Interactive Controller SVG Visualizer -->
-        <article class="card glass visualizer-card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title" data-i18n="visualizer.title">Live Interactive Map</h2>
-              <p class="card-desc" data-i18n="visualizer.desc">Real-time button, trigger pressure, D-pad, and stick telemetry</p>
-            </div>
-            <div class="card-header-badges">
-              <span id="activeInputsCount" class="mono-chip"><span id="activeInputsNum">0</span> <span data-i18n="visualizer.active">active</span></span>
-            </div>
-          </div>
-
-          <div id="controllerSvgContainer" class="controller-svg-stage" role="img" aria-label="Interactive Controller Diagram"></div>
-
-          <div class="visualizer-footer">
-            <div class="mini-telemetry">
-              <span class="mini-label">LX / LY</span>
-              <span id="vizLeftStick" class="mono-val">+0.000, +0.000</span>
-            </div>
-            <div class="mini-telemetry">
-              <span class="mini-label">RX / RY</span>
-              <span id="vizRightStick" class="mono-val">+0.000, +0.000</span>
-            </div>
-            <div class="mini-telemetry">
-              <span class="mini-label">L2 / R2</span>
-              <span id="vizTriggers" class="mono-val">0% / 0%</span>
-            </div>
-            <div id="imuTelemetryChip" class="mini-telemetry hidden">
-              <span class="mini-label" data-i18n="visualizer.gyro">IMU Gyro</span>
-              <span id="vizGyro" class="mono-val">0, 0, 0</span>
-            </div>
-          </div>
-        </article>
-
-        <!-- Hardware & Authenticity Card -->
-        <article class="card glass authenticity-card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title" data-i18n="hardware.title">Hardware &amp; Authenticity</h2>
-              <p class="card-desc" data-i18n="hardware.desc">VID/PID verification, HID descriptor structure, battery &amp; firmware inspection</p>
-            </div>
-            <div id="batteryWidget" class="battery-widget" data-i18n-title="tooltips.battery" title="Real-time WebHID Battery Telemetry">
-              <svg class="battery-svg" viewBox="0 0 36 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="1" y="2" width="30" height="14" rx="3.5" stroke="currentColor" stroke-width="1.8" />
-                <path d="M33 6.5v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-                <rect id="batteryFillRect" x="3.5" y="4.5" width="0" height="9" rx="1.8" fill="currentColor" />
-                <path id="batteryBolt" class="hidden" d="M17.2 4.5L13.5 9.5H16.5L14.8 13.5L19.5 8.2H16.2L17.2 4.5Z" fill="#060A12" stroke="#FBBF24" stroke-width="0.6" />
-              </svg>
-              <div class="battery-meta">
-                <span id="batteryPercent" class="mono-val">—</span>
-                <span id="batteryState" class="battery-state" data-i18n="hardware.batteryNA">Unavailable</span>
-                <span id="batteryEta" class="battery-eta hidden"></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Authenticity Verdict Box -->
-          <div id="authenticityBox" class="auth-verdict auth-unverified">
-            <div class="auth-verdict-top">
-              <div class="auth-badge-wrap">
-                <span id="authStatusIcon" class="auth-icon" aria-hidden="true"></span>
-                <div>
-                  <span class="auth-kicker" data-i18n="hardware.authLabel">Authenticity Assessment</span>
-                  <div id="authStatusTitle" class="auth-title" data-i18n="hardware.authUnverified">Unverified — Connect via WebHID for deep check</div>
-                </div>
-              </div>
-              <span id="authScorePill" class="mono-chip">—</span>
-            </div>
-            <p id="authSummaryText" class="auth-summary" data-i18n="hardware.authSummaryIdle">
-              Connect a controller and grant WebHID access to inspect HID descriptors, feature reports, and sensor authenticity.
-            </p>
-            <ul id="authChecksList" class="auth-checks-list"></ul>
-          </div>
-
-          <!-- Hardware Metadata Grid -->
-          <div class="meta-grid">
-            <div class="meta-cell">
-              <span class="meta-label" data-i18n="hardware.vidPid">VID / PID</span>
-              <span id="metaVidPid" class="meta-value mono-val">—</span>
-            </div>
-            <div class="meta-cell">
-              <span class="meta-label" data-i18n="hardware.serialMac">Serial / MAC Address</span>
-              <span id="metaSerial" class="meta-value mono-val">—</span>
-            </div>
-            <div class="meta-cell">
-              <span class="meta-label" data-i18n="hardware.firmware">Firmware Version</span>
-              <span id="metaFirmware" class="meta-value mono-val">—</span>
-            </div>
-            <div class="meta-cell">
-              <span class="meta-label" data-i18n="hardware.boardRev">Board Revision</span>
-              <span id="metaBoard" class="meta-value mono-val">—</span>
-            </div>
-            <div class="meta-cell meta-cell-wide">
-              <span class="meta-label" data-i18n="hardware.mfgDate">Estimated Mfg Date / Era</span>
-              <span id="metaMfgDate" class="meta-value mono-val">—</span>
-            </div>
-          </div>
-        </article>
-      </section>
-
-      <!-- Diagnostics & Testing Suite -->
-      <section class="section-block">
-        <div class="section-heading">
-          <div>
-            <h2 class="section-title" data-i18n="diagnostics.sectionTitle">Precision Diagnostics &amp; Testing Suite</h2>
-            <p class="section-desc" data-i18n="diagnostics.sectionDesc">Sub-millisecond stick drift analysis, circularity scoring, polling rate telemetry, triggers, and actuators</p>
-          </div>
-        </div>
-
-        <div class="diagnostics-grid">
-          <!-- Stick Drift & Circularity -->
-          <article class="card glass diag-sticks-card">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title" data-i18n="sticks.title">Analog Stick Drift &amp; Circularity</h3>
-                <p class="card-desc" data-i18n="sticks.desc">Rotate sticks slowly along the outer rim to compute circularity error %</p>
-              </div>
-              <div class="header-controls">
-                <label class="inline-control" data-i18n-title="tooltips.deadzone" title="Preview inner deadzone radius on stick plots">
-                  <span data-i18n="sticks.deadzone">Deadzone</span>
-                  <input id="deadzonePreviewSlider" type="range" min="0" max="0.30" step="0.01" value="0.05" />
-                  <span id="deadzonePreviewVal" class="mono-val">5%</span>
-                </label>
-                <button id="btnResetCircularity" class="btn btn-ghost btn-xs btn-pill-shape" type="button" data-i18n="sticks.resetTrace">Reset Trace</button>
-              </div>
-            </div>
-
-            <div class="sticks-dual-grid">
-              <!-- Left Stick -->
-              <div class="stick-panel">
-                <div class="stick-panel-head">
-                  <span class="stick-name" data-i18n="sticks.leftStick">Left Stick (LS)</span>
-                  <span id="leftDriftBadge" class="status-chip chip-neutral" data-i18n="sticks.idle">Waiting</span>
-                </div>
-                <div class="canvas-square-wrap">
-                  <canvas id="canvasLeftStick" width="280" height="280"></canvas>
-                </div>
-                <div class="stick-metrics">
-                  <div><span data-i18n="sticks.coords">X / Y</span><strong id="leftCoords" class="mono-val">+0.000 / +0.000</strong></div>
-                  <div><span data-i18n="sticks.restDrift">Rest Drift</span><strong id="leftDriftVal" class="mono-val">0.0%</strong></div>
-                  <div><span data-i18n="sticks.circularity">Circularity Err</span><strong id="leftCircErr" class="mono-val">—</strong></div>
-                </div>
-              </div>
-
-              <!-- Right Stick -->
-              <div class="stick-panel">
-                <div class="stick-panel-head">
-                  <span class="stick-name" data-i18n="sticks.rightStick">Right Stick (RS)</span>
-                  <span id="rightDriftBadge" class="status-chip chip-neutral" data-i18n="sticks.idle">Waiting</span>
-                </div>
-                <div class="canvas-square-wrap">
-                  <canvas id="canvasRightStick" width="280" height="280"></canvas>
-                </div>
-                <div class="stick-metrics">
-                  <div><span data-i18n="sticks.coords">X / Y</span><strong id="rightCoords" class="mono-val">+0.000 / +0.000</strong></div>
-                  <div><span data-i18n="sticks.restDrift">Rest Drift</span><strong id="rightDriftVal" class="mono-val">0.0%</strong></div>
-                  <div><span data-i18n="sticks.circularity">Circularity Err</span><strong id="rightCircErr" class="mono-val">—</strong></div>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <!-- Polling Rate & Latency Analyzer -->
-          <article class="card glass diag-polling-card">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title" data-i18n="polling.title">Polling Rate &amp; Latency</h3>
-                <p class="card-desc" id="pollingSourceLabel" data-i18n="polling.desc">Measures hardware HID interrupt or Gamepad input interval</p>
-              </div>
-              <button id="btnResetPolling" class="btn btn-ghost btn-xs btn-pill-shape" type="button" data-i18n="actions.reset">Reset</button>
-            </div>
-
-            <div class="polling-hero">
-              <div class="polling-stat-big">
-                <span id="pollingHzValue" class="big-mono">—</span>
-                <span class="big-unit">Hz</span>
-              </div>
-              <div class="polling-stat-sub">
-                <div class="stat-row"><span data-i18n="polling.interval">Avg Interval</span><strong id="pollingAvgMs" class="mono-val">— ms</strong></div>
-                <div class="stat-row"><span data-i18n="polling.minMax">Min / Max</span><strong id="pollingMinMaxMs" class="mono-val">— / — ms</strong></div>
-                <div class="stat-row"><span data-i18n="polling.jitter">Jitter (σ)</span><strong id="pollingJitterMs" class="mono-val">— ms</strong></div>
-              </div>
-            </div>
-
-            <div class="sparkline-wrap">
-              <canvas id="canvasPollingSparkline" width="520" height="140"></canvas>
-            </div>
-
-            <p id="pollingHint" class="micro-hint" data-i18n="polling.hint">
-              Tip: Connect via WebHID for true hardware interrupt rate (up to 1000Hz). Standard Gamepad API is bounded by display refresh rate.
-            </p>
-          </article>
-
-          <!-- Triggers & Buttons Test -->
-          <article class="card glass diag-triggers-card">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title" data-i18n="triggers.title">Triggers &amp; Button Matrix</h3>
-                <p class="card-desc" data-i18n="triggers.desc">Analog travel resolution (0–100%) and live press history</p>
-              </div>
-              <button id="btnClearLog" class="btn btn-ghost btn-xs btn-pill-shape" type="button" data-i18n="triggers.clearLog">Clear Log</button>
-            </div>
-
-            <div class="triggers-bars">
-              <div class="trigger-row">
-                <div class="trigger-label-row">
-                  <span data-i18n="triggers.left">L2 / LT Trigger</span>
-                  <span id="l2PercentVal" class="mono-val">0.0%</span>
-                </div>
-                <div class="progress-track">
-                  <div id="l2BarFill" class="progress-fill"></div>
-                </div>
-              </div>
-              <div class="trigger-row">
-                <div class="trigger-label-row">
-                  <span data-i18n="triggers.right">R2 / RT Trigger</span>
-                  <span id="r2PercentVal" class="mono-val">0.0%</span>
-                </div>
-                <div class="progress-track">
-                  <div id="r2BarFill" class="progress-fill"></div>
-                </div>
-              </div>
-            </div>
-
-            <div id="buttonMatrix" class="button-matrix" aria-label="Button States"></div>
-
-            <div class="history-box">
-              <div class="history-head">
-                <span data-i18n="triggers.history">Press History Log</span>
-                <span id="historyCount" class="mono-chip">0</span>
-              </div>
-              <div id="buttonHistoryLog" class="history-log"></div>
-            </div>
-          </article>
-
-          <!-- Haptics / Rumble & LED Tester -->
-          <article class="card glass diag-haptics-card">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title" data-i18n="haptics.title">Haptics, Rumble &amp; RGB LED</h3>
-                <p class="card-desc" data-i18n="haptics.desc">Test dual vibration actuators and controller lightbar colors</p>
-              </div>
-            </div>
-
-            <div class="haptics-controls">
-              <div class="slider-group">
-                <div class="slider-head">
-                  <label for="rumbleStrongSlider" data-i18n="haptics.leftMotor">Left Motor (Strong / Low-Freq)</label>
-                  <span id="rumbleStrongVal" class="mono-val">75%</span>
-                </div>
-                <input id="rumbleStrongSlider" type="range" min="0" max="100" value="75" />
-              </div>
-
-              <div class="slider-group">
-                <div class="slider-head">
-                  <label for="rumbleWeakSlider" data-i18n="haptics.rightMotor">Right Motor (Weak / High-Freq)</label>
-                  <span id="rumbleWeakVal" class="mono-val">75%</span>
-                </div>
-                <input id="rumbleWeakSlider" type="range" min="0" max="100" value="75" />
-              </div>
-
-              <div class="rumble-btn-row">
-                <button id="btnTestLeftRumble" class="btn btn-outline btn-sm btn-pill-shape" type="button" data-i18n="haptics.pulseLeft">Pulse Left</button>
-                <button id="btnTestRightRumble" class="btn btn-outline btn-sm btn-pill-shape" type="button" data-i18n="haptics.pulseRight">Pulse Right</button>
-                <button id="btnTestDualRumble" class="btn btn-primary btn-sm btn-pill-shape" type="button" data-i18n="haptics.testBoth">Test Dual Rumble</button>
-                <button id="btnStopRumble" class="btn btn-ghost btn-sm btn-pill-shape" type="button" data-i18n="haptics.stop">Stop</button>
-              </div>
-            </div>
-
-            <div class="led-section">
-              <div class="led-head">
-                <span data-i18n="haptics.ledTitle">RGB Lightbar (Sony WebHID)</span>
-                <span id="ledSupportBadge" class="status-chip chip-neutral" data-i18n="haptics.ledRequiresHid">Requires WebHID</span>
-              </div>
-
-              <div class="led-controls">
-                <input id="ledColorPicker" type="color" value="#78c6ff" class="color-picker" aria-label="Lightbar Color" />
-                <div class="led-swatches">
-                  <button class="swatch" data-color="#78c6ff" style="--swatch:#78c6ff" title="Sky Glow" type="button"></button>
-                  <button class="swatch" data-color="#0070d1" style="--swatch:#0070d1" title="PS Blue" type="button"></button>
-                  <button class="swatch" data-color="#10b981" style="--swatch:#10b981" title="Emerald" type="button"></button>
-                  <button class="swatch" data-color="#ef4444" style="--swatch:#ef4444" title="Crimson" type="button"></button>
-                  <button class="swatch" data-color="#a855f7" style="--swatch:#a855f7" title="Violet" type="button"></button>
-                </div>
-                <button id="btnLedRainbow" class="btn btn-outline btn-xs btn-pill-shape" type="button" data-i18n="haptics.rainbow">Rainbow</button>
-                <button id="btnLedOff" class="btn btn-ghost btn-xs btn-pill-shape" type="button" data-i18n="haptics.off">Off</button>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- Calibration Wizard Section -->
-      <section class="section-block">
-        <div class="section-heading">
-          <div>
-            <h2 class="section-title" data-i18n="calibration.sectionTitle">Controller Calibration Wizard</h2>
-            <p class="section-desc" data-i18n="calibration.sectionDesc">Universal software calibration profiles plus experimental WebHID hardware hooks for DualSense / DualShock 4</p>
-          </div>
-          <div class="mode-tabs" role="tablist">
-            <button id="tabSoftCal" class="tab-btn active" role="tab" aria-selected="true" type="button" data-i18n="calibration.tabSoftware">
-              Software Calibration (Universal)
-            </button>
-            <button id="tabHardCal" class="tab-btn" role="tab" aria-selected="false" type="button" data-i18n="calibration.tabHardware">
-              Hardware Mode (WebHID Sony)
-            </button>
-          </div>
-        </div>
-
-        <!-- Software Calibration Panel -->
-        <article id="panelSoftCal" class="card glass calibration-card">
-          <div class="wizard-stepper">
-            <div class="step-pill active" data-step="1">
-              <span class="step-num">1</span>
-              <span data-i18n="calibration.step1">Center &amp; Rest</span>
-            </div>
-            <div class="step-line"></div>
-            <div class="step-pill" data-step="2">
-              <span class="step-num">2</span>
-              <span data-i18n="calibration.step2">Outer Bounds</span>
-            </div>
-            <div class="step-line"></div>
-            <div class="step-pill" data-step="3">
-              <span class="step-num">3</span>
-              <span data-i18n="calibration.step3">Deadzone &amp; Compare</span>
-            </div>
-          </div>
-
-          <div class="wizard-body">
-            <div class="wizard-left">
-              <!-- Step 1 -->
-              <div id="calStep1" class="wizard-step-panel">
-                <h3 class="wizard-title" data-i18n="calibration.step1Title">Step 1: Calibrate Stick Center</h3>
-                <p class="wizard-desc" data-i18n="calibration.step1Desc">
-                  Release both analog sticks completely so they rest naturally without touching them, then capture the resting offset.
-                </p>
-                <div class="cal-live-readout">
-                  <div><span data-i18n="sticks.leftStick">Left Stick</span><strong id="calStep1Left" class="mono-val">+0.000, +0.000</strong></div>
-                  <div><span data-i18n="sticks.rightStick">Right Stick</span><strong id="calStep1Right" class="mono-val">+0.000, +0.000</strong></div>
-                </div>
-                <div class="wizard-actions">
-                  <button id="btnCaptureCenter" class="btn btn-primary btn-pill-shape" type="button" data-i18n="calibration.captureCenter">Capture Center Offset</button>
-                  <button id="btnNextToStep2" class="btn btn-outline btn-pill-shape" type="button" data-i18n="calibration.nextStep">Next Step →</button>
-                </div>
-              </div>
-
-              <!-- Step 2 -->
-              <div id="calStep2" class="wizard-step-panel hidden">
-                <h3 class="wizard-title" data-i18n="calibration.step2Title">Step 2: Calibrate Outer Range</h3>
-                <p class="wizard-desc" data-i18n="calibration.step2Desc">
-                  Click Start Sampling, then slowly rotate both sticks 3 full times along their outer physical edges.
-                </p>
-                <div class="cal-live-readout">
-                  <div><span data-i18n="calibration.leftBounds">Left Min/Max</span><strong id="calStep2Left" class="mono-val">[-1.00..+1.00]</strong></div>
-                  <div><span data-i18n="calibration.rightBounds">Right Min/Max</span><strong id="calStep2Right" class="mono-val">[-1.00..+1.00]</strong></div>
-                </div>
-                <div class="wizard-actions">
-                  <button id="btnStartRangeSample" class="btn btn-primary btn-pill-shape" type="button" data-i18n="calibration.startSampling">Start Range Sampling</button>
-                  <button id="btnFinishRangeSample" class="btn btn-outline btn-pill-shape hidden" type="button" data-i18n="calibration.finishSampling">Finish &amp; Apply</button>
-                  <button id="btnBackToStep1" class="btn btn-ghost btn-pill-shape" type="button" data-i18n="calibration.prevStep">← Back</button>
-                  <button id="btnNextToStep3" class="btn btn-outline btn-pill-shape" type="button" data-i18n="calibration.nextStep">Next Step →</button>
-                </div>
-              </div>
-
-              <!-- Step 3 -->
-              <div id="calStep3" class="wizard-step-panel hidden">
-                <h3 class="wizard-title" data-i18n="calibration.step3Title">Step 3: Deadzone &amp; Profile Storage</h3>
-                <p class="wizard-desc" data-i18n="calibration.step3Desc">
-                  Fine-tune inner deadzone and outer threshold, inspect Before vs. After tracking, and save the profile locally.
-                </p>
-                <div class="slider-group">
-                  <div class="slider-head">
-                    <label for="calInnerDeadzone" data-i18n="calibration.innerDz">Inner Deadzone</label>
-                    <span id="calInnerDzVal" class="mono-val">0.05</span>
-                  </div>
-                  <input id="calInnerDeadzone" type="range" min="0" max="0.25" step="0.01" value="0.05" />
-                </div>
-                <div class="slider-group">
-                  <div class="slider-head">
-                    <label for="calOuterThreshold" data-i18n="calibration.outerThreshold">Outer Saturation Cap</label>
-                    <span id="calOuterThresholdVal" class="mono-val">0.98</span>
-                  </div>
-                  <input id="calOuterThreshold" type="range" min="0.80" max="1.00" step="0.01" value="0.98" />
-                </div>
-                <div class="wizard-actions">
-                  <button id="btnSaveCalProfile" class="btn btn-primary btn-pill-shape" type="button" data-i18n="calibration.saveProfile">Save Profile</button>
-                  <button id="btnResetCalProfile" class="btn btn-ghost btn-pill-shape" type="button" data-i18n="calibration.resetProfile">Reset Default</button>
-                  <button id="btnBackToStep2" class="btn btn-ghost btn-pill-shape" type="button" data-i18n="calibration.prevStep">← Back</button>
-                </div>
-                <div id="calSaveFeedback" class="feedback-line"></div>
-              </div>
-            </div>
-
-            <!-- Before vs After Comparison -->
-            <div class="wizard-right">
-              <div class="compare-header">
-                <span class="compare-title" data-i18n="calibration.compareTitle">Before vs. After Calibration</span>
-                <span id="profileActiveBadge" class="status-chip chip-neutral" data-i18n="calibration.noProfile">Default</span>
-              </div>
-              <div class="compare-canvases">
-                <div class="compare-box">
-                  <span class="compare-label" data-i18n="calibration.beforeRaw">Before (Raw)</span>
-                  <canvas id="canvasCalBefore" width="200" height="200"></canvas>
-                  <span id="calBeforeVal" class="mono-val">+0.000, +0.000</span>
-                </div>
-                <div class="compare-box">
-                  <span class="compare-label" data-i18n="calibration.afterCal">After (Calibrated)</span>
-                  <canvas id="canvasCalAfter" width="200" height="200"></canvas>
-                  <span id="calAfterVal" class="mono-val">+0.000, +0.000</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Hardware Calibration Panel (WebHID DS4 / DualSense) -->
-        <article id="panelHardCal" class="card glass calibration-card hidden">
-          <div class="warning-banner">
-            <svg class="warn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-linecap="round" stroke-linejoin="round" />
+      <!-- Floating Liquid Glass 4-Tab Navigation Bar -->
+      <div class="liquid-tabbar-wrap">
+        <nav id="dashboardTabBar" class="liquid-tabbar glass" role="tablist" aria-label="Workspace Views">
+          <span id="tabGlider" class="tab-glider" aria-hidden="true"></span>
+          <button class="dash-tab active" type="button" role="tab" aria-selected="true" aria-controls="tabPanelInfo" data-dash-tab="info">
+            <svg class="tab-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="10" cy="10" r="7.5" />
+              <path d="M10 9v4.5M10 6.3h.01" stroke-linecap="round" />
             </svg>
-            <div>
-              <strong data-i18n="calibration.hwWarnTitle">Safety Warning — Non-Volatile Hardware Calibration</strong>
-              <p data-i18n="calibration.hwWarnBody">
-                Hardware calibration writes feature reports directly to DualShock 4 / DualSense NVRAM over USB. Keep the controller stationary when capturing center, and avoid unplugging during writes. Newer Sony firmwares or Bluetooth connections may reject calibration writes safely without harm.
-              </p>
-            </div>
-          </div>
+            <span data-i18n="tabs.info">Info</span>
+          </button>
+          <button class="dash-tab" type="button" role="tab" aria-selected="false" aria-controls="tabPanelCalibration" data-dash-tab="calibration">
+            <svg class="tab-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="10" cy="10" r="7.5" />
+              <circle cx="10" cy="10" r="2.2" />
+              <path d="M10 2.5v2.5M10 15v2.5M2.5 10H5M15 10h2.5" stroke-linecap="round" />
+            </svg>
+            <span data-i18n="tabs.calibration">Calibration</span>
+          </button>
+          <button class="dash-tab" type="button" role="tab" aria-selected="false" aria-controls="tabPanelTest" data-dash-tab="test">
+            <svg class="tab-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 10h3l2.2-5 3.6 10 2.2-5H17" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span data-i18n="tabs.test">Test</span>
+          </button>
+          <button class="dash-tab" type="button" role="tab" aria-selected="false" aria-controls="tabPanelFix" data-dash-tab="fix">
+            <svg class="tab-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12.5 4.2a4 4 0 00-5.1 5.1L3.5 13.2a1.5 1.5 0 002.1 2.1l3.9-3.9a4 4 0 005.1-5.1l-2.3 2.3-1.8-.4-.4-1.8 2.4-2.2z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span data-i18n="tabs.fix">Fix Errors</span>
+          </button>
+        </nav>
+      </div>
 
-          <div class="hw-cal-grid">
-            <div class="hw-cal-box">
-              <h4 data-i18n="calibration.hwInspectTitle">1. Inspect Stored Calibration Report</h4>
-              <p class="card-desc" data-i18n="calibration.hwInspectDesc">Reads WebHID feature report 0x05 (IMU/Stick factory calibration header) safely in read-only mode.</p>
-              <button id="btnHwReadCal" class="btn btn-outline btn-sm btn-pill-shape" type="button" data-i18n="calibration.hwReadBtn">Read Calibration Feature Report</button>
-              <pre id="hwCalReportOutput" class="code-box" data-i18n="calibration.hwWaiting">Waiting for WebHID Sony controller...</pre>
-            </div>
-
-            <div class="hw-cal-box">
-              <h4 data-i18n="calibration.hwHooksTitle">2. Stick Center &amp; Range Hooks (USB)</h4>
-              <p class="card-desc" data-i18n="calibration.hwHooksDesc">Sends Sony NVRAM calibration trigger reports (0x08 / 0x80) with error handling if rejected by firmware.</p>
-              <label class="checkbox-row">
-                <input id="chkHwConfirm" type="checkbox" />
-                <span data-i18n="calibration.hwConfirm">I understand this attempts a hardware NVRAM calibration command via USB.</span>
-              </label>
-              <div class="hw-btn-stack">
-                <button id="btnHwCalCenter" class="btn btn-primary btn-sm btn-pill-shape" type="button" disabled data-i18n="calibration.hwCenterBtn">Calibrate Stick Center (NVRAM)</button>
-                <button id="btnHwCalRangeStart" class="btn btn-outline btn-sm btn-pill-shape" type="button" disabled data-i18n="calibration.hwRangeStartBtn">Start Stick Range Calibration</button>
-                <button id="btnHwCalRangeSave" class="btn btn-outline btn-sm btn-pill-shape" type="button" disabled data-i18n="calibration.hwRangeSaveBtn">Commit Range Calibration</button>
+      <!-- ===================================================================
+           TAB 1: INFO (Default Active View)
+           =================================================================== -->
+      <section id="tabPanelInfo" class="tab-panel active" role="tabpanel">
+        <div class="grid-2-col">
+          <!-- Interactive Controller SVG Visualizer -->
+          <article class="card glass visualizer-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" data-i18n="visualizer.title">Live Interactive Map</h2>
+                <p class="card-desc" data-i18n="visualizer.desc">Real-time button, trigger pressure, D-pad, and stick telemetry</p>
               </div>
-              <div id="hwCalStatusLog" class="feedback-line"></div>
+              <div class="card-header-badges">
+                <span id="activeInputsCount" class="mono-chip"><span id="activeInputsNum">0</span> <span data-i18n="visualizer.active">active</span></span>
+              </div>
+            </div>
+
+            <div id="controllerSvgContainer" class="controller-svg-stage" role="img" aria-label="Interactive Controller Diagram"></div>
+
+            <div class="visualizer-footer">
+              <div class="mini-telemetry">
+                <span class="mini-label">LX / LY</span>
+                <span id="vizLeftStick" class="mono-val">+0.000, +0.000</span>
+              </div>
+              <div class="mini-telemetry">
+                <span class="mini-label">RX / RY</span>
+                <span id="vizRightStick" class="mono-val">+0.000, +0.000</span>
+              </div>
+              <div class="mini-telemetry">
+                <span class="mini-label">L2 / R2</span>
+                <span id="vizTriggers" class="mono-val">0% / 0%</span>
+              </div>
+              <div id="imuTelemetryChip" class="mini-telemetry hidden">
+                <span class="mini-label" data-i18n="visualizer.gyro">IMU Gyro</span>
+                <span id="vizGyro" class="mono-val">0, 0, 0</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Hardware & Authenticity Card -->
+          <article class="card glass authenticity-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" data-i18n="hardware.title">Hardware &amp; Authenticity</h2>
+                <p class="card-desc" data-i18n="hardware.desc">VID/PID verification, HID descriptor structure, battery &amp; firmware inspection</p>
+              </div>
+              <div id="batteryWidget" class="battery-widget" data-i18n-title="tooltips.battery" title="Real-time WebHID Battery Telemetry">
+                <svg class="battery-svg" viewBox="0 0 36 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="1" y="2" width="30" height="14" rx="3.5" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M33 6.5v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                  <rect id="batteryFillRect" x="3.5" y="4.5" width="0" height="9" rx="1.8" fill="currentColor" />
+                  <path id="batteryBolt" class="hidden" d="M17.2 4.5L13.5 9.5H16.5L14.8 13.5L19.5 8.2H16.2L17.2 4.5Z" fill="#060A12" stroke="#FBBF24" stroke-width="0.6" />
+                </svg>
+                <div class="battery-meta">
+                  <span id="batteryPercent" class="mono-val">—</span>
+                  <span id="batteryState" class="battery-state" data-i18n="hardware.batteryNA">Unavailable</span>
+                  <span id="batteryEta" class="battery-eta hidden"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Authenticity Verdict Box -->
+            <div id="authenticityBox" class="auth-verdict auth-unverified">
+              <div class="auth-verdict-top">
+                <div class="auth-badge-wrap">
+                  <span id="authStatusIcon" class="auth-icon" aria-hidden="true"></span>
+                  <div>
+                    <span class="auth-kicker" data-i18n="hardware.authLabel">Authenticity Assessment</span>
+                    <div id="authStatusTitle" class="auth-title" data-i18n="hardware.authUnverified">Unverified — Connect via WebHID for deep check</div>
+                  </div>
+                </div>
+                <span id="authScorePill" class="mono-chip">—</span>
+              </div>
+              <p id="authSummaryText" class="auth-summary" data-i18n="hardware.authSummaryIdle">
+                Connect a controller and grant WebHID access to inspect HID descriptors, feature reports, and sensor authenticity.
+              </p>
+              <ul id="authChecksList" class="auth-checks-list"></ul>
+            </div>
+
+            <!-- Hardware Metadata Grid -->
+            <div class="meta-grid">
+              <div class="meta-cell">
+                <span class="meta-label" data-i18n="hardware.vidPid">VID / PID</span>
+                <span id="metaVidPid" class="meta-value mono-val">—</span>
+              </div>
+              <div class="meta-cell">
+                <span class="meta-label" data-i18n="hardware.serialMac">Serial / MAC Address</span>
+                <span id="metaSerial" class="meta-value mono-val">—</span>
+              </div>
+              <div class="meta-cell">
+                <span class="meta-label" data-i18n="hardware.firmware">Firmware Version</span>
+                <span id="metaFirmware" class="meta-value mono-val">—</span>
+              </div>
+              <div class="meta-cell">
+                <span class="meta-label" data-i18n="hardware.boardRev">Board Revision</span>
+                <span id="metaBoard" class="meta-value mono-val">—</span>
+              </div>
+              <div class="meta-cell meta-cell-wide">
+                <span class="meta-label" data-i18n="hardware.mfgDate">Estimated Mfg Date / Era</span>
+                <span id="metaMfgDate" class="meta-value mono-val">—</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           TAB 2: CALIBRATION
+           =================================================================== -->
+      <section id="tabPanelCalibration" class="tab-panel hidden" role="tabpanel">
+        <div class="section-block">
+          <div class="section-heading">
+            <div>
+              <h2 class="section-title" data-i18n="calibration.sectionTitle">Controller Calibration Wizard</h2>
+              <p class="section-desc" data-i18n="calibration.sectionDesc">Universal software calibration profiles plus experimental WebHID hardware hooks for DualSense / DualShock 4</p>
+            </div>
+            <div class="mode-tabs" role="tablist">
+              <button id="tabSoftCal" class="tab-btn active" role="tab" aria-selected="true" type="button" data-i18n="calibration.tabSoftware">
+                Software Calibration (Universal)
+              </button>
+              <button id="tabHardCal" class="tab-btn" role="tab" aria-selected="false" type="button" data-i18n="calibration.tabHardware">
+                Hardware Mode (WebHID Sony)
+              </button>
             </div>
           </div>
-        </article>
+
+          <!-- Software Calibration Panel -->
+          <article id="panelSoftCal" class="card glass calibration-card">
+            <div class="wizard-stepper">
+              <div class="step-pill active" data-step="1">
+                <span class="step-num">1</span>
+                <span data-i18n="calibration.step1">Center &amp; Rest</span>
+              </div>
+              <div class="step-line"></div>
+              <div class="step-pill" data-step="2">
+                <span class="step-num">2</span>
+                <span data-i18n="calibration.step2">Outer Bounds</span>
+              </div>
+              <div class="step-line"></div>
+              <div class="step-pill" data-step="3">
+                <span class="step-num">3</span>
+                <span data-i18n="calibration.step3">Deadzone &amp; Compare</span>
+              </div>
+            </div>
+
+            <div class="wizard-body">
+              <div class="wizard-left">
+                <!-- Step 1 -->
+                <div id="calStep1" class="wizard-step-panel">
+                  <h3 class="wizard-title" data-i18n="calibration.step1Title">Step 1: Calibrate Stick Center</h3>
+                  <p class="wizard-desc" data-i18n="calibration.step1Desc">
+                    Release both analog sticks completely so they rest naturally without touching them, then capture the resting offset.
+                  </p>
+                  <div class="cal-live-readout">
+                    <div><span data-i18n="sticks.leftStick">Left Stick</span><strong id="calStep1Left" class="mono-val">+0.000, +0.000</strong></div>
+                    <div><span data-i18n="sticks.rightStick">Right Stick</span><strong id="calStep1Right" class="mono-val">+0.000, +0.000</strong></div>
+                  </div>
+                  <div class="wizard-actions">
+                    <button id="btnCaptureCenter" class="btn btn-primary btn-pill-shape" type="button" data-i18n="calibration.captureCenter">Capture Center Offset</button>
+                    <button id="btnNextToStep2" class="btn btn-outline btn-pill-shape" type="button" data-i18n="calibration.nextStep">Next Step →</button>
+                  </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div id="calStep2" class="wizard-step-panel hidden">
+                  <h3 class="wizard-title" data-i18n="calibration.step2Title">Step 2: Calibrate Outer Range</h3>
+                  <p class="wizard-desc" data-i18n="calibration.step2Desc">
+                    Click Start Sampling, then slowly rotate both sticks 3 full times along their outer physical edges.
+                  </p>
+                  <div class="cal-live-readout">
+                    <div><span data-i18n="calibration.leftBounds">Left Min/Max</span><strong id="calStep2Left" class="mono-val">[-1.00..+1.00]</strong></div>
+                    <div><span data-i18n="calibration.rightBounds">Right Min/Max</span><strong id="calStep2Right" class="mono-val">[-1.00..+1.00]</strong></div>
+                  </div>
+                  <div class="wizard-actions">
+                    <button id="btnStartRangeSample" class="btn btn-primary btn-pill-shape" type="button" data-i18n="calibration.startSampling">Start Range Sampling</button>
+                    <button id="btnFinishRangeSample" class="btn btn-outline btn-pill-shape hidden" type="button" data-i18n="calibration.finishSampling">Finish &amp; Apply</button>
+                    <button id="btnBackToStep1" class="btn btn-ghost btn-pill-shape" type="button" data-i18n="calibration.prevStep">← Back</button>
+                    <button id="btnNextToStep3" class="btn btn-outline btn-pill-shape" type="button" data-i18n="calibration.nextStep">Next Step →</button>
+                  </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div id="calStep3" class="wizard-step-panel hidden">
+                  <h3 class="wizard-title" data-i18n="calibration.step3Title">Step 3: Deadzone &amp; Profile Storage</h3>
+                  <p class="wizard-desc" data-i18n="calibration.step3Desc">
+                    Fine-tune inner deadzone and outer threshold, inspect Before vs. After tracking, and save the profile locally.
+                  </p>
+                  <div class="slider-group">
+                    <div class="slider-head">
+                      <label for="calInnerDeadzone" data-i18n="calibration.innerDz">Inner Deadzone</label>
+                      <span id="calInnerDzVal" class="mono-val">0.05</span>
+                    </div>
+                    <input id="calInnerDeadzone" type="range" min="0" max="0.25" step="0.01" value="0.05" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-head">
+                      <label for="calOuterThreshold" data-i18n="calibration.outerThreshold">Outer Saturation Cap</label>
+                      <span id="calOuterThresholdVal" class="mono-val">0.98</span>
+                    </div>
+                    <input id="calOuterThreshold" type="range" min="0.80" max="1.00" step="0.01" value="0.98" />
+                  </div>
+                  <div class="wizard-actions">
+                    <button id="btnSaveCalProfile" class="btn btn-primary btn-pill-shape" type="button" data-i18n="calibration.saveProfile">Save Profile</button>
+                    <button id="btnResetCalProfile" class="btn btn-ghost btn-pill-shape" type="button" data-i18n="calibration.resetProfile">Reset Default</button>
+                    <button id="btnBackToStep2" class="btn btn-ghost btn-pill-shape" type="button" data-i18n="calibration.prevStep">← Back</button>
+                  </div>
+                  <div id="calSaveFeedback" class="feedback-line"></div>
+                </div>
+              </div>
+
+              <!-- Before vs After Comparison -->
+              <div class="wizard-right">
+                <div class="compare-header">
+                  <span class="compare-title" data-i18n="calibration.compareTitle">Before vs. After Calibration</span>
+                  <span id="profileActiveBadge" class="status-chip chip-neutral" data-i18n="calibration.noProfile">Default</span>
+                </div>
+                <div class="compare-canvases">
+                  <div class="compare-box">
+                    <span class="compare-label" data-i18n="calibration.beforeRaw">Before (Raw)</span>
+                    <canvas id="canvasCalBefore" width="200" height="200"></canvas>
+                    <span id="calBeforeVal" class="mono-val">+0.000, +0.000</span>
+                  </div>
+                  <div class="compare-box">
+                    <span class="compare-label" data-i18n="calibration.afterCal">After (Calibrated)</span>
+                    <canvas id="canvasCalAfter" width="200" height="200"></canvas>
+                    <span id="calAfterVal" class="mono-val">+0.000, +0.000</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Hardware Calibration Panel (WebHID DS4 / DualSense) -->
+          <article id="panelHardCal" class="card glass calibration-card hidden">
+            <div class="warning-banner">
+              <svg class="warn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <div>
+                <strong data-i18n="calibration.hwWarnTitle">Safety Warning — Non-Volatile Hardware Calibration</strong>
+                <p data-i18n="calibration.hwWarnBody">
+                  Hardware calibration writes feature reports directly to DualShock 4 / DualSense NVRAM over USB. Keep the controller stationary when capturing center, and avoid unplugging during writes. Newer Sony firmwares or Bluetooth connections may reject calibration writes safely without harm.
+                </p>
+              </div>
+            </div>
+
+            <div class="hw-cal-grid">
+              <div class="hw-cal-box">
+                <h4 data-i18n="calibration.hwInspectTitle">1. Inspect Stored Calibration Report</h4>
+                <p class="card-desc" data-i18n="calibration.hwInspectDesc">Reads WebHID feature report 0x05 (IMU/Stick factory calibration header) safely in read-only mode.</p>
+                <button id="btnHwReadCal" class="btn btn-outline btn-sm btn-pill-shape" type="button" data-i18n="calibration.hwReadBtn">Read Calibration Feature Report</button>
+                <pre id="hwCalReportOutput" class="code-box" data-i18n="calibration.hwWaiting">Waiting for WebHID Sony controller...</pre>
+              </div>
+
+              <div class="hw-cal-box">
+                <h4 data-i18n="calibration.hwHooksTitle">2. Stick Center &amp; Range Hooks (USB)</h4>
+                <p class="card-desc" data-i18n="calibration.hwHooksDesc">Sends Sony NVRAM calibration trigger reports (0x08 / 0x80) with error handling if rejected by firmware.</p>
+                <label class="checkbox-row">
+                  <input id="chkHwConfirm" type="checkbox" />
+                  <span data-i18n="calibration.hwConfirm">I understand this attempts a hardware NVRAM calibration command via USB.</span>
+                </label>
+                <div class="hw-btn-stack">
+                  <button id="btnHwCalCenter" class="btn btn-primary btn-sm btn-pill-shape" type="button" disabled data-i18n="calibration.hwCenterBtn">Calibrate Stick Center (NVRAM)</button>
+                  <button id="btnHwCalRangeStart" class="btn btn-outline btn-sm btn-pill-shape" type="button" disabled data-i18n="calibration.hwRangeStartBtn">Start Stick Range Calibration</button>
+                  <button id="btnHwCalRangeSave" class="btn btn-outline btn-sm btn-pill-shape" type="button" disabled data-i18n="calibration.hwRangeSaveBtn">Commit Range Calibration</button>
+                </div>
+                <div id="hwCalStatusLog" class="feedback-line"></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           TAB 3: TEST (Sticks, Polling, Triggers/Buttons, Rumble/LED, Audio/Mic)
+           =================================================================== -->
+      <section id="tabPanelTest" class="tab-panel hidden" role="tabpanel">
+        <div class="section-block">
+          <div class="section-heading">
+            <div>
+              <h2 class="section-title" data-i18n="diagnostics.sectionTitle">Precision Diagnostics &amp; Testing Suite</h2>
+              <p class="section-desc" data-i18n="diagnostics.sectionDesc">Sub-millisecond stick drift analysis, circularity scoring, polling rate telemetry, triggers, actuators, and audio I/O</p>
+            </div>
+          </div>
+
+          <div class="diagnostics-grid">
+            <!-- Stick Drift & Circularity -->
+            <article class="card glass diag-sticks-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="sticks.title">Analog Stick Drift &amp; Circularity</h3>
+                  <p class="card-desc" data-i18n="sticks.desc">Rotate sticks slowly along the outer rim to compute circularity error %</p>
+                </div>
+                <div class="header-controls">
+                  <label class="inline-control" data-i18n-title="tooltips.deadzone" title="Preview inner deadzone radius on stick plots">
+                    <span data-i18n="sticks.deadzone">Deadzone</span>
+                    <input id="deadzonePreviewSlider" type="range" min="0" max="0.30" step="0.01" value="0.05" />
+                    <span id="deadzonePreviewVal" class="mono-val">5%</span>
+                  </label>
+                  <button id="btnResetCircularity" class="btn btn-ghost btn-xs btn-pill-shape" type="button" data-i18n="sticks.resetTrace">Reset Trace</button>
+                </div>
+              </div>
+
+              <div class="sticks-dual-grid">
+                <!-- Left Stick -->
+                <div class="stick-panel">
+                  <div class="stick-panel-head">
+                    <span class="stick-name" data-i18n="sticks.leftStick">Left Stick (LS)</span>
+                    <span id="leftDriftBadge" class="status-chip chip-neutral" data-i18n="sticks.idle">Waiting</span>
+                  </div>
+                  <div class="canvas-square-wrap">
+                    <canvas id="canvasLeftStick" width="280" height="280"></canvas>
+                  </div>
+                  <div class="stick-metrics">
+                    <div><span data-i18n="sticks.coords">X / Y</span><strong id="leftCoords" class="mono-val">+0.000 / +0.000</strong></div>
+                    <div><span data-i18n="sticks.restDrift">Rest Drift</span><strong id="leftDriftVal" class="mono-val">0.0%</strong></div>
+                    <div><span data-i18n="sticks.circularity">Circularity Err</span><strong id="leftCircErr" class="mono-val">—</strong></div>
+                  </div>
+                </div>
+
+                <!-- Right Stick -->
+                <div class="stick-panel">
+                  <div class="stick-panel-head">
+                    <span class="stick-name" data-i18n="sticks.rightStick">Right Stick (RS)</span>
+                    <span id="rightDriftBadge" class="status-chip chip-neutral" data-i18n="sticks.idle">Waiting</span>
+                  </div>
+                  <div class="canvas-square-wrap">
+                    <canvas id="canvasRightStick" width="280" height="280"></canvas>
+                  </div>
+                  <div class="stick-metrics">
+                    <div><span data-i18n="sticks.coords">X / Y</span><strong id="rightCoords" class="mono-val">+0.000 / +0.000</strong></div>
+                    <div><span data-i18n="sticks.restDrift">Rest Drift</span><strong id="rightDriftVal" class="mono-val">0.0%</strong></div>
+                    <div><span data-i18n="sticks.circularity">Circularity Err</span><strong id="rightCircErr" class="mono-val">—</strong></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Polling Rate & Latency Analyzer -->
+            <article class="card glass diag-polling-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="polling.title">Polling Rate &amp; Latency</h3>
+                  <p class="card-desc" id="pollingSourceLabel" data-i18n="polling.desc">Measures hardware HID interrupt or Gamepad input interval</p>
+                </div>
+                <button id="btnResetPolling" class="btn btn-ghost btn-xs btn-pill-shape" type="button" data-i18n="actions.reset">Reset</button>
+              </div>
+
+              <div class="polling-hero">
+                <div class="polling-stat-big">
+                  <span id="pollingHzValue" class="big-mono">—</span>
+                  <span class="big-unit">Hz</span>
+                </div>
+                <div class="polling-stat-sub">
+                  <div class="stat-row"><span data-i18n="polling.interval">Avg Interval</span><strong id="pollingAvgMs" class="mono-val">— ms</strong></div>
+                  <div class="stat-row"><span data-i18n="polling.minMax">Min / Max</span><strong id="pollingMinMaxMs" class="mono-val">— / — ms</strong></div>
+                  <div class="stat-row"><span data-i18n="polling.jitter">Jitter (σ)</span><strong id="pollingJitterMs" class="mono-val">— ms</strong></div>
+                </div>
+              </div>
+
+              <div class="sparkline-wrap">
+                <canvas id="canvasPollingSparkline" width="520" height="140"></canvas>
+              </div>
+
+              <p id="pollingHint" class="micro-hint" data-i18n="polling.hint">
+                Tip: Connect via WebHID for true hardware interrupt rate (up to 1000Hz). Standard Gamepad API is bounded by display refresh rate.
+              </p>
+            </article>
+
+            <!-- Triggers & Buttons Test -->
+            <article class="card glass diag-triggers-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="triggers.title">Triggers &amp; Button Matrix</h3>
+                  <p class="card-desc" data-i18n="triggers.desc">Analog travel resolution (0–100%) and live press history</p>
+                </div>
+                <button id="btnClearLog" class="btn btn-ghost btn-xs btn-pill-shape" type="button" data-i18n="triggers.clearLog">Clear Log</button>
+              </div>
+
+              <div class="triggers-bars">
+                <div class="trigger-row">
+                  <div class="trigger-label-row">
+                    <span data-i18n="triggers.left">L2 / LT Trigger</span>
+                    <span id="l2PercentVal" class="mono-val">0.0%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div id="l2BarFill" class="progress-fill"></div>
+                  </div>
+                </div>
+                <div class="trigger-row">
+                  <div class="trigger-label-row">
+                    <span data-i18n="triggers.right">R2 / RT Trigger</span>
+                    <span id="r2PercentVal" class="mono-val">0.0%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div id="r2BarFill" class="progress-fill"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="buttonMatrix" class="button-matrix" aria-label="Button States"></div>
+
+              <div class="history-box">
+                <div class="history-head">
+                  <span data-i18n="triggers.history">Press History Log</span>
+                  <span id="historyCount" class="mono-chip">0</span>
+                </div>
+                <div id="buttonHistoryLog" class="history-log"></div>
+              </div>
+            </article>
+
+            <!-- Haptics / Rumble & LED Tester -->
+            <article class="card glass diag-haptics-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="haptics.title">Haptics, Rumble &amp; RGB LED</h3>
+                  <p class="card-desc" data-i18n="haptics.desc">Test dual vibration actuators and controller lightbar colors</p>
+                </div>
+              </div>
+
+              <div class="haptics-controls">
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <label for="rumbleStrongSlider" data-i18n="haptics.leftMotor">Left Motor (Strong / Low-Freq)</label>
+                    <span id="rumbleStrongVal" class="mono-val">75%</span>
+                  </div>
+                  <input id="rumbleStrongSlider" type="range" min="0" max="100" value="75" />
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <label for="rumbleWeakSlider" data-i18n="haptics.rightMotor">Right Motor (Weak / High-Freq)</label>
+                    <span id="rumbleWeakVal" class="mono-val">75%</span>
+                  </div>
+                  <input id="rumbleWeakSlider" type="range" min="0" max="100" value="75" />
+                </div>
+
+                <div class="rumble-btn-row">
+                  <button id="btnTestLeftRumble" class="btn btn-outline btn-sm btn-pill-shape" type="button" data-i18n="haptics.pulseLeft">Pulse Left</button>
+                  <button id="btnTestRightRumble" class="btn btn-outline btn-sm btn-pill-shape" type="button" data-i18n="haptics.pulseRight">Pulse Right</button>
+                  <button id="btnTestDualRumble" class="btn btn-primary btn-sm btn-pill-shape" type="button" data-i18n="haptics.testBoth">Test Dual Rumble</button>
+                  <button id="btnStopRumble" class="btn btn-ghost btn-sm btn-pill-shape" type="button" data-i18n="haptics.stop">Stop</button>
+                </div>
+              </div>
+
+              <div class="led-section">
+                <div class="led-head">
+                  <span data-i18n="haptics.ledTitle">RGB Lightbar (Sony WebHID)</span>
+                  <span id="ledSupportBadge" class="status-chip chip-neutral" data-i18n="haptics.ledRequiresHid">Requires WebHID</span>
+                </div>
+
+                <div class="led-controls">
+                  <input id="ledColorPicker" type="color" value="#78c6ff" class="color-picker" aria-label="Lightbar Color" />
+                  <div class="led-swatches">
+                    <button class="swatch" data-color="#78c6ff" style="--swatch:#78c6ff" title="Sky Glow" type="button"></button>
+                    <button class="swatch" data-color="#0070d1" style="--swatch:#0070d1" title="PS Blue" type="button"></button>
+                    <button class="swatch" data-color="#10b981" style="--swatch:#10b981" title="Emerald" type="button"></button>
+                    <button class="swatch" data-color="#ef4444" style="--swatch:#ef4444" title="Crimson" type="button"></button>
+                    <button class="swatch" data-color="#a855f7" style="--swatch:#a855f7" title="Violet" type="button"></button>
+                  </div>
+                  <button id="btnLedRainbow" class="btn btn-outline btn-xs btn-pill-shape" type="button" data-i18n="haptics.rainbow">Rainbow</button>
+                  <button id="btnLedOff" class="btn btn-ghost btn-xs btn-pill-shape" type="button" data-i18n="haptics.off">Off</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Audio / Mic & Speaker Test Card -->
+            <article class="card glass diag-audio-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="audio.title">Audio, Mic &amp; Speaker Test</h3>
+                  <p class="card-desc" data-i18n="audio.desc">Test headset/controller speaker stereo output and live microphone input level</p>
+                </div>
+                <span id="audioMicBadge" class="status-chip chip-neutral" data-i18n="audio.micIdle">Mic Idle</span>
+              </div>
+
+              <div class="audio-grid">
+                <div class="audio-subpanel">
+                  <div class="audio-sub-title" data-i18n="audio.speakerTitle">Speaker / Headset Tone Test</div>
+                  <p class="card-desc" data-i18n="audio.speakerDesc">Plays a gentle 440Hz / 587Hz chime to verify left, right, or stereo output.</p>
+                  <div class="rumble-btn-row">
+                    <button id="btnToneLeft" class="btn btn-outline btn-sm btn-pill-shape" type="button" data-i18n="audio.toneLeft">Left Chime</button>
+                    <button id="btnToneRight" class="btn btn-outline btn-sm btn-pill-shape" type="button" data-i18n="audio.toneRight">Right Chime</button>
+                    <button id="btnToneStereo" class="btn btn-primary btn-sm btn-pill-shape" type="button" data-i18n="audio.toneStereo">Stereo Test</button>
+                  </div>
+                </div>
+
+                <div class="audio-subpanel">
+                  <div class="audio-sub-title" data-i18n="audio.micTitle">Microphone Input Level</div>
+                  <div class="trigger-label-row">
+                    <span data-i18n="audio.micLevel">Input Signal</span>
+                    <span id="micLevelVal" class="mono-val">0%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div id="micLevelFill" class="progress-fill"></div>
+                  </div>
+                  <div class="rumble-btn-row">
+                    <button id="btnStartMicTest" class="btn btn-outline btn-sm btn-pill-shape" type="button" data-i18n="audio.startMic">Start Mic Test</button>
+                    <button id="btnStopMicTest" class="btn btn-ghost btn-sm btn-pill-shape hidden" type="button" data-i18n="audio.stopMic">Stop Mic</button>
+                  </div>
+                  <div id="audioStatusMsg" class="micro-hint"></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           TAB 4: DIAGNOSTICS & FIX (Fix Errors / تصحيح الأخطاء)
+           =================================================================== -->
+      <section id="tabPanelFix" class="tab-panel hidden" role="tabpanel">
+        <div class="section-block">
+          <div class="section-heading">
+            <div>
+              <h2 class="section-title" data-i18n="fix.sectionTitle">Diagnostics &amp; Software Repair</h2>
+              <p class="section-desc" data-i18n="fix.sectionDesc">Automated scan for stick drift, trigger offsets, polling instability, and one-click software fixes</p>
+            </div>
+            <button id="btnRunDiagScan" class="btn btn-outline btn-sm btn-pill-shape" type="button" data-i18n="fix.rescan">Re-Scan Controller</button>
+          </div>
+
+          <div class="fix-grid">
+            <!-- Automated Issue Scanner -->
+            <article class="card glass">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="fix.scanTitle">Live Input &amp; Health Scan</h3>
+                  <p class="card-desc" data-i18n="fix.scanDesc">Checks live axis offsets, trigger symmetry, polling jitter, and calibration state</p>
+                </div>
+                <span id="fixHealthBadge" class="status-chip chip-good" data-i18n="fix.healthy">Ready</span>
+              </div>
+
+              <ul id="fixIssuesList" class="fix-issues-list"></ul>
+            </article>
+
+            <!-- One-Click Software Repair Actions -->
+            <article class="card glass">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" data-i18n="fix.actionsTitle">One-Click Software Fixes</h3>
+                  <p class="card-desc" data-i18n="fix.actionsDesc">Safe browser-level adjustments and HID state resets</p>
+                </div>
+              </div>
+
+              <div class="fix-actions-stack">
+                <button id="btnFixAutoZero" class="fix-action-btn" type="button">
+                  <div>
+                    <strong data-i18n="fix.autoZeroTitle">Auto-Zero Stick Center &amp; Apply Smart Deadzone</strong>
+                    <span data-i18n="fix.autoZeroDesc">Captures current resting drift offset and computes an optimal inner deadzone.</span>
+                  </div>
+                  <span class="fix-pill" data-i18n="fix.apply">Apply</span>
+                </button>
+
+                <button id="btnFixResetProfiles" class="fix-action-btn" type="button">
+                  <div>
+                    <strong data-i18n="fix.resetProfilesTitle">Reset Saved Calibration Profiles</strong>
+                    <span data-i18n="fix.resetProfilesDesc">Clears stored calibration profiles in localStorage to fix corrupted stick scaling.</span>
+                  </div>
+                  <span class="fix-pill" data-i18n="fix.apply">Apply</span>
+                </button>
+
+                <button id="btnFixResync" class="fix-action-btn" type="button">
+                  <div>
+                    <strong data-i18n="fix.resyncTitle">Force Re-Sync / Reset Input State</strong>
+                    <span data-i18n="fix.resyncDesc">Re-queries WebHID metadata and clears circularity, polling, and button history buffers.</span>
+                  </div>
+                  <span class="fix-pill" data-i18n="fix.apply">Apply</span>
+                </button>
+
+                <button id="btnFixStopRumbleLed" class="fix-action-btn" type="button">
+                  <div>
+                    <strong data-i18n="fix.stopRumbleTitle">Restore Default Lightbar &amp; Stop Stuck Rumble</strong>
+                    <span data-i18n="fix.stopRumbleDesc">Sends zero-vibration commands and restores default Sky Blue LED on Sony pads.</span>
+                  </div>
+                  <span class="fix-pill" data-i18n="fix.apply">Apply</span>
+                </button>
+              </div>
+
+              <div id="fixFeedbackMsg" class="feedback-line"></div>
+            </article>
+          </div>
+        </div>
       </section>
     </div>
+
+    <!-- =====================================================================
+         HARDWARE VS. SOFTWARE DISCLAIMER BANNER (Bottom)
+         ===================================================================== -->
+    <section id="disclaimerSection" class="disclaimer-card glass" aria-label="Hardware Disclaimer">
+      <div class="disclaimer-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <p class="disclaimer-text" data-i18n="disclaimer.text">
+        Important Notice: gAmepAd ColliTool performs software diagnostics and calibration only. It cannot repair physical hardware damage, worn-out analog modules/potentiometers, broken springs, or internal board defects.
+      </p>
+    </section>
 
     <!-- =====================================================================
          BILINGUAL FAQ ACCORDION SECTION

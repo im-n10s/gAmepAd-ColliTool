@@ -25,7 +25,7 @@
   const TRANSLATIONS = {
     en: {
       app: {
-        title: 'gAmepAd ColliTool',
+        title: 'gAmepAd ColiTool v1.00',
         subtitle: 'Controller Diagnostics & Calibration',
       },
       tabs: {
@@ -41,7 +41,7 @@
           'Plug in via USB or pair over Bluetooth and press any button, or connect via WebHID for deep hardware, battery, and authenticity diagnostics.',
       },
       tooltips: {
-        support: 'Support gAmepAd ColliTool (BNB)',
+        support: 'Support gAmepAd ColiTool v1.00 (BNB)',
         langToggle: 'Switch Language (English / Arabic)',
         themeToggle: 'Switch Dark / Light Theme',
         battery: 'Real-time WebHID Battery Telemetry',
@@ -233,7 +233,7 @@
         msgStopRumbleDone: 'Stopped actuators and restored default Sky Blue lightbar.',
       },
       disclaimer: {
-        text: 'Important Notice: gAmepAd ColliTool performs software diagnostics and calibration only. It cannot repair physical hardware damage, worn-out analog modules/potentiometers, broken springs, or internal board defects.',
+        text: 'Important Notice: gAmepAd ColiTool v1.00 performs software diagnostics and calibration only. It cannot repair physical hardware damage, worn-out analog modules/potentiometers, broken springs, or internal board defects.',
       },
       calibration: {
         sectionTitle: 'Controller Calibration Wizard',
@@ -315,7 +315,7 @@
       donate: {
         title: 'Support Development',
         thankYou:
-          'Thank you for using gAmepAd ColliTool! If this diagnostic tool helped verify or calibrate your controller, consider supporting ongoing open-source updates via BNB.',
+          'Thank you for using gAmepAd ColiTool v1.00! If this diagnostic tool helped verify or calibrate your controller, consider supporting ongoing open-source updates via BNB.',
         addressLabel: 'BNB (BEP-20) Wallet Address',
         copy: 'Copy Address',
         copied: 'Copied!',
@@ -338,7 +338,7 @@
 
     ar: {
       app: {
-        title: 'gAmepAd ColliTool',
+        title: 'gAmepAd ColiTool v1.00',
         subtitle: 'فحص ومعايرة أذرع التحكم بدقة عالية',
       },
       tabs: {
@@ -354,7 +354,7 @@
           'وصّل اليد عبر كابل USB أو بالبلوتوث ثم اضغط أي زر، أو استخدم ربط WebHID لفحص العتاد والبطارية والأصالة بدقة عالية.',
       },
       tooltips: {
-        support: 'دعم gAmepAd ColliTool (BNB)',
+        support: 'دعم gAmepAd ColiTool v1.00 (BNB)',
         langToggle: 'تبديل اللغة (العربية / الإنجليزية)',
         themeToggle: 'تبديل المظهر الفاتح / الداكن',
         battery: 'قراءة حالة البطارية لحظياً عبر WebHID',
@@ -546,7 +546,7 @@
         msgStopRumbleDone: 'تم إيقاف الاهتزاز واستعادة الإضاءة السماوية الافتراضية.',
       },
       disclaimer: {
-        text: 'تنبيه مهم: أداة gAmepAd ColliTool تقوم بالفحص والمعايرة البرمجية (السوفتوير) فقط، ولا يمكنها إصلاح الأعطال الفيزيائية أو تلف وتآكل قطع الهاردوير الداخلية (مثل تآكل عصا الأنالوج أو تلف الأزرار).',
+        text: 'تنبيه مهم: أداة gAmepAd ColiTool v1.00 تقوم بالفحص والمعايرة البرمجية (السوفتوير) فقط، ولا يمكنها إصلاح الأعطال الفيزيائية أو تلف وتآكل قطع الهاردوير الداخلية (مثل تآكل عصا الأنالوج أو تلف الأزرار).',
       },
       calibration: {
         sectionTitle: 'معالج معايرة ذراع التحكم',
@@ -626,7 +626,7 @@
       donate: {
         title: 'دعم تطوير الأداة',
         thankYou:
-          'شكراً لاستخدامك gAmepAd ColliTool! إذا ساعدتك هذه الأداة في فحص ذراع التحكم أو معايرتها، يمكنك دعم التطوير المستمر عبر عملة BNB.',
+          'شكراً لاستخدامك gAmepAd ColiTool v1.00! إذا ساعدتك هذه الأداة في فحص ذراع التحكم أو معايرتها، يمكنك دعم التطوير المستمر عبر عملة BNB.',
         addressLabel: 'عنوان محفظة BNB (شبكة BEP-20)',
         copy: 'نسخ العنوان',
         copied: 'تم النسخ!',

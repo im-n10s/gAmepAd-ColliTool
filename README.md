@@ -1,4 +1,4 @@
-# gAmepAd ColliTool
+# gAmepAd ColiTool v1.00
 
 A browser-based controller diagnostic, authenticity check, and calibration tool built with plain HTML, CSS, and JavaScript — no frameworks, no build step, and no backend.
 
@@ -42,7 +42,7 @@ The UI uses a Sky Blue Liquid Glass palette with Light and Dark modes, plus full
 
 ## Hardware vs. Software
 
-> **Important Note:** gAmepAd ColliTool only performs software diagnostics and calibration. It cannot fix physically worn-out analog sticks, broken potentiometers, loose springs, or damaged internal board components.
+> **Important Note:** gAmepAd ColiTool v1.00 only performs software diagnostics and calibration. It cannot fix physically worn-out analog sticks, broken potentiometers, loose springs, or damaged internal board components.
 
 ---
 

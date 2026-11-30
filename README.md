@@ -2,12 +2,12 @@
 
 A browser-based controller diagnostic, authenticity check, and calibration tool built with plain HTML, CSS, and JavaScript — no frameworks, no build step, and no backend.
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-78C6FF?style=flat-square)](https://im-n10s.github.io/gAmepAd-ColliTool/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-78C6FF?style=flat-square)](https://n10s-exe.github.io/gAmepAd-ColliTool/)
 [![Stack](https://img.shields.io/badge/Stack-Plain_HTML_%2F_CSS_%2F_JS-0F172A?style=flat-square)](#running-locally)
 [![APIs](https://img.shields.io/badge/APIs-WebHID_%2B_Gamepad_API-0284C7?style=flat-square)](#browser-support--requirements)
 [![Open Source](https://img.shields.io/badge/Source-Open_Source-10B981?style=flat-square)](#credits--support)
 
-**Try it live:** https://im-n10s.github.io/gAmepAd-ColliTool/
+**Try it live:** https://n10s-exe.github.io/gAmepAd-ColliTool/
 
 ---
 
@@ -57,7 +57,7 @@ This project was designed, directed, and iteratively tested by `n10s_exe` with t
 There are no dependencies or build scripts — everything is plain static HTML, CSS, and classic JS files:
 
 ```bash
-git clone https://github.com/im-n10s/gAmepAd-ColliTool.git
+git clone https://github.com/n10s-exe/gAmepAd-ColliTool.git
 cd gAmepAd-ColliTool
 ```
 
@@ -70,6 +70,6 @@ cd gAmepAd-ColliTool
 
 Made with ❤️ by **n10s_exe**
 
-- GitHub: https://github.com/im-n10s
+- GitHub: https://github.com/n10s-exe
 - X (Twitter): https://x.com/n10s_exe
 - Optional support — BNB (BEP-20): `0x6D6637cbea1618AeBc626Bb3eBFa623fD55639C1`

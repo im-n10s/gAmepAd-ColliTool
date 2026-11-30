@@ -47,7 +47,7 @@
         battery: 'Real-time WebHID Battery Telemetry',
         deadzone: 'Preview inner deadzone radius on stick plots',
         xProfile: 'X (@n10s_exe)',
-        githubProfile: 'GitHub (im-n10s)',
+        githubProfile: 'GitHub (n10s-exe)',
         closeModal: 'Close modal',
       },
       actions: {
@@ -360,7 +360,7 @@
         battery: 'قراءة حالة البطارية لحظياً عبر WebHID',
         deadzone: 'معاينة نطاق السكون الداخلي على المخططات',
         xProfile: 'حساب X (@n10s_exe)',
-        githubProfile: 'حساب GitHub (im-n10s)',
+        githubProfile: 'حساب GitHub (n10s-exe)',
         closeModal: 'إغلاق النافذة',
       },
       actions: {
